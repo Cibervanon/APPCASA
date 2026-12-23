@@ -40,13 +40,10 @@ La imagen Docker se construye sola en GitHub con el flujo incluido en `.github/w
 1. Entra en tu repositorio: <https://github.com/Cibervanon/APPCASA>.
 2. Pulsa la pestaña **Actions**.
 3. Debe aparecer en verde la ejecución **«Publicar imagen Docker»** (la más reciente). Tarda unos 2–4 minutos. Si aparece en amarillo, espera; si aparece en rojo, ábrela y mira el paso que falló (lo más habitual: el nombre de imagen debe ir en minúsculas y el flujo ya lo convierte solo).
-4. Abre la página del paquete: <https://github.com/users/Cibervanon/packages/container/package/appcasa> (también puedes llegar desde tu perfil de GitHub → **Packages** → `appcasa`).
-5. **Haz la imagen pública una sola vez** (es imprescindible para que el NAS la descargue sin iniciar sesión):
-   - En la página del paquete, botón **Package settings** (ajustes del paquete).
-   - Baja hasta **Danger Zone**.
-   - **Change visibility** → **Public** → escribe `appcasa` para confirmar.
+4. Abre la página del paquete: <https://github.com/users/Cibervanon/packages/container/package/appcasa> (también puedes llegar desde tu perfil de GitHub → **Packages** → `appcasa`). Debe ser **público** para que el NAS lo descargue sin iniciar sesión; en este repositorio ya se publica como público.
+5. Si en tu caso aparece como privado, cámbialo una sola vez: botón **Package settings** → baja hasta **Danger Zone** → **Change visibility** → **Public** → escribe `appcasa` para confirmar. (El repositorio es público, así que la imagen hereda esa visibilidad; no tiene por qué hacer falta.)
 
-> **¿Por qué es pública?** El repositorio no contiene datos personales: solo el código, las capturas con datos de ejemplo y la documentación. Los datos reales de tu familia estarán únicamente en tu NAS. Si prefieres que la imagen sea privada, tendrás que iniciar sesión en el registro desde el NAS por SSH con un token de GitHub (`read:packages`) o usar la Ruta B (compilar en el NAS).
+> **¿Por qué es pública?** El repositorio no contiene datos personales: solo el código, las capturas con datos de ejemplo y la documentación. Los datos reales de tu familia estarán únicamente en tu NAS. Si alguna vez la haces privada, tendrás que iniciar sesión en el registro desde el NAS por SSH con un token de GitHub (`read:packages`) o usar la Ruta B (compilar en el NAS).
 
 > ¿No ves el paquete? Entra en GitHub → tu avatar → **Your packages** → `appcasa`. Si aún no existe, abre **Actions** y ejecuta el flujo a mano (**Publicar imagen Docker → Run workflow**).
 

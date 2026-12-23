@@ -4,7 +4,7 @@
 # repositorio: ghcr.io/cibervanon/appcasa:latest
 #
 # 1. Sube este archivo al NAS como  docker/appcasa/docker-compose.yml
-#    (si la imagen de ghcr.io aún es privada, hazla pública una vez:
+#    (la imagen es pública; si alguna vez aparece como privada, hazla pública una vez:
 #     GitHub > tu repositorio > Packages > appcasa > Package settings > Change visibility > Public).
 # 2. En el NAS: app Docker > Proyecto > Crear, nombre "appcasa", carpeta docker/appcasa
 #    y pulsa "Desplegar".

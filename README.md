@@ -66,7 +66,7 @@ Guía paso a paso, con HTTPS, instalación en el móvil, copias y solución de p
 
 Resumen:
 
-1. Este repositorio ya está en GitHub. La acción incluida construye la imagen Docker y la publica en `ghcr.io/cibervanon/appcasa:latest` (haz el paquete **público** una sola vez en GitHub → Packages → Package settings).
+1. Este repositorio ya está en GitHub. La acción incluida construye la imagen Docker y la publica en `ghcr.io/cibervanon/appcasa:latest`; el paquete es **público**, así que el NAS lo descarga sin iniciar sesión.
 2. Descarga [`docker-compose.ghcr.yml`](docker-compose.ghcr.yml), renómbralo a `docker-compose.yml`, súbelo a la carpeta `docker/appcasa` del NAS y en **Docker → Proyecto → Crear** pulsa **Desplegar**. No hay que editar nada.
 3. Abre `http://IP-DEL-NAS:8080` y crea la familia: nombre, los dos administradores (papá y mamá) y listo. Después añade las cuentas de los hijos.
 4. Opcional pero recomendado: activa **HTTPS con Tailscale** para instalar la app en los móviles con modo sin conexión y notificaciones.
