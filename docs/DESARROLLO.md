@@ -60,8 +60,11 @@ scripts/
   generate-icons.mjs      Genera los PNG de los iconos a partir del SVG
   screenshots.mjs         Datos demo → capturas reales con Chrome
 android/                  App Android del widget (Java + Gradle, sin dependencias externas)
+  keystore/               Clave fija de firma (appcasa-widget.p12) y su README
+  app/build.gradle.kts    Versión, SDK y firma de release
   app/src/main/           Manifiesto, ConfigActivity, WidgetProvider, WidgetRenderer, recursos
   gradlew                 Gradle 8.14.3 (wrapper)
+funcionalidades.html      Página HTML con todas las funcionalidades (autocontenida)
 ```
 
 ## Puesta en marcha para desarrollar
@@ -215,7 +218,7 @@ Genera 18 PNG en `screenshots/` (incluye «Mi perfil» y «Cambiar mi PIN»): m�
 - `ConfigActivity` pide la dirección del NAS, lista las cuentas con `GET /api/auth/accounts`, inicia sesión con `POST /api/auth/login`, guarda la cookie `casa_session` y el nombre de la familia (`GET /api/auth/me`) en `SharedPreferences` privadas y lanza una actualización de los widgets.
 - `CasaWidgetProvider` recibe `APPWIDGET_UPDATE`, `APPWIDGET_OPTIONS_CHANGED` y la acción `ACTION_REFRESH`; usa `goAsync()` y un hilo para llamar a `GET /api/home` una sola vez y repintar todos los widgets.
 - `WidgetRenderer` decide el tamaño con las opciones del launcher (vertical: `MIN_WIDTH` y `MAX_HEIGHT`; horizontal: `MAX_WIDTH` y `MIN_HEIGHT`). Si el ancho es 230 dp o más usa el diseño grande; si no, el pequeño. El número de filas visibles se calcula con el alto. Si la cuenta es administradora pinta el resumen de toda la familia; si es hijo/a pinta solo su resumen y sus tareas. Guarda el último JSON como caché para mostrarlo sin conexión.
-- Compilar: `cd android && ./gradlew :app:assembleDebug`. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+- Compilar: `cd android && ./gradlew :app:assembleRelease`. El APK firmado con la clave fija queda en `android/app/build/outputs/apk/release/app-release.apk`. Para desarrollo también sirve `./gradlew :app:assembleDebug` (`android/app/build/outputs/apk/debug/app-debug.apk`, firmado con la clave de depuración local).
 - `.github/workflows/android-widget.yml` compila en cada push a `main` y publica el APK en GitHub Releases con las etiquetas `widget-v*` (por ejemplo `widget-v1.0.0`).
 
 ## Convenciones y decisiones

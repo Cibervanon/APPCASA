@@ -69,7 +69,7 @@ Para cambiar de tamaño, mantén pulsado el widget, suelta y arrastra los puntos
 
 ## Compilar y publicar (para desarrollo)
 
-Requisitos: JDK 17 o 21 y el SDK de Android (Android Studio o las herramientas de línea de comandos). Gradle se descarga solo con el wrapper incluido.
+Requisitos: JDK 17 o superior (el flujo de GitHub usa Java 21) y el SDK de Android (Android Studio o las herramientas de línea de comandos). Gradle se descarga solo con el wrapper incluido.
 
 ```bash
 cd android
@@ -88,17 +88,21 @@ La firma usa la clave fija incluida en `android/keystore/appcasa-widget.p12` (al
 android/
 ├─ settings.gradle.kts, build.gradle.kts, gradle.properties
 ├─ gradlew, gradlew.bat, gradle/wrapper/   Gradle 8.14.3
-└─ app/src/main/
-   ├─ AndroidManifest.xml
-   ├─ keystore/appcasa-widget.p12   Clave fija de firma (ver keystore/README.md)
-   ├─ java/com/cibervanon/appcasa/widget/
-   │  ├─ ConfigActivity.java       Dirección del NAS, cuentas, PIN/contraseña
-   │  ├─ ApiClient.java            /api/auth/accounts, /api/auth/login, /api/auth/me, /api/home
-   │  ├─ WidgetData.java           Lectura del JSON de /api/home
-   │  ├─ WidgetRenderer.java       Pinta el widget pequeño o grande según rol y tamaño
-   │  ├─ CasaWidgetProvider.java   AppWidgetProvider y actualización en segundo plano
-   │  └─ Prefs.java                Sesión y caché privadas
-   └─ res/                         Layouts del widget, filas, iconos, temas y widget info
+├─ keystore/
+│  ├─ appcasa-widget.p12          Clave fija de firma
+│  └─ README.md                   Alias, contraseña y huella SHA-256
+└─ app/
+   ├─ build.gradle.kts            Versión, SDK y firma de release
+   └─ src/main/
+      ├─ AndroidManifest.xml
+      ├─ java/com/cibervanon/appcasa/widget/
+      │  ├─ ConfigActivity.java       Dirección del NAS, cuentas, PIN/contraseña
+      │  ├─ ApiClient.java            /api/auth/accounts, /api/auth/login, /api/auth/me, /api/home
+      │  ├─ WidgetData.java           Lectura del JSON de /api/home
+      │  ├─ WidgetRenderer.java       Pinta el widget pequeño o grande según rol y tamaño
+      │  ├─ CasaWidgetProvider.java   AppWidgetProvider y actualización en segundo plano
+      │  └─ Prefs.java                Sesión y caché privadas
+      └─ res/                         Layouts del widget, filas, iconos, temas y widget info
 ```
 
 ### Publicar una versión del APK
@@ -110,6 +114,6 @@ git tag widget-v1.0.1
 git push origin widget-v1.0.1
 ```
 
-Para una versión nueva, sube `versionCode` en 1, cambia `versionName` en `android/app/build.gradle.kts` y crea la etiqueta correspondiente (`widget-v1.1.0`, etc.). El APK se sube como `appcasa-widget-<versión>.apk` y se instala encima del anterior conservando la sesión.
+Para una versión nueva, aumenta `versionCode` en 1, cambia `versionName` en `android/app/build.gradle.kts` y crea la etiqueta correspondiente (`widget-v1.1.0`, etc.). El APK se sube como `appcasa-widget-<versión>.apk` y se instala encima del anterior conservando la sesión.
 
 > **Pendiente de probar en un móvil real:** el APK compila y se ha revisado su manifiesto, pero en el equipo de desarrollo no hay ningún Android ni emulador con Nothing OS, así que la instalación y el aspecto final del widget en la pantalla de inicio hay que verlos en tu Nothing. Si algo falla, dime qué muestra o envía una captura y lo ajusto.

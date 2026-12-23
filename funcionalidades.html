@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Todas las funcionalidades de AppCasa: tareas y propinas en familia, PWA, NAS con Docker y widget para Android y Nothing OS.">
+<meta name="color-scheme" content="light dark">
+<title>AppCasa · Funcionalidades</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --header: rgba(245, 245, 247, .86);
+    --card: #ffffff;
+    --soft: #eef0f4;
+    --text: #1d1d1f;
+    --muted: #6e6e73;
+    --line: #e2e4ea;
+    --blue: #0a84ff;
+    --blue-dark: #0066cc;
+    --red: #e02128;
+    --green: #248a3d;
+    --purple: #8944ab;
+    --orange: #b25000;
+    --shadow: 0 10px 30px rgba(16, 24, 40, .07);
+    --radius: 22px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b0d;
+      --header: rgba(11, 11, 13, .86);
+      --card: #17171a;
+      --soft: #222226;
+      --text: #f5f5f7;
+      --muted: #a1a1a6;
+      --line: #2c2c30;
+      --blue: #409cff;
+      --blue-dark: #6cb2ff;
+      --red: #ff453a;
+      --green: #4cd964;
+      --purple: #bf5af2;
+      --orange: #ff9f0a;
+      --shadow: 0 12px 34px rgba(0, 0, 0, .45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1px 5px;
+  }
+
+  /* Cabecera */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: var(--header);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 18px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.08rem; color: var(--text); text-decoration: none; letter-spacing: -.01em; }
+  .nav-links { display: none; align-items: center; gap: 18px; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: .93rem; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .top .btn { margin-left: auto; }
+  @media (min-width: 880px) {
+    .nav-links { display: flex; margin-left: auto; }
+    .nav-links + .btn { margin-left: 0; }
+  }
+
+  /* Botones */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 20px; border-radius: 999px; text-decoration: none;
+    font-weight: 650; font-size: .98rem; border: 1px solid transparent;
+    background: var(--blue); color: #fff; transition: transform .15s ease, background .15s ease;
+  }
+  .btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+  .btn.alt { background: var(--card); color: var(--text); border-color: var(--line); }
+  .btn.alt:hover { border-color: var(--blue); background: var(--card); }
+  .btn.small { padding: 9px 16px; font-size: .9rem; }
+  @media (prefers-reduced-motion: reduce) { .btn { transition: none; } .btn:hover { transform: none; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
+
+  /* Portada */
+  .hero { padding: 66px 0 34px; text-align: center; }
+  .eyebrow {
+    display: inline-block; margin: 0 0 12px; padding: 5px 12px; border-radius: 999px;
+    background: var(--soft); border: 1px solid var(--line); color: var(--muted);
+    font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+  }
+  h1 { margin: 0; font-size: clamp(2.5rem, 7vw, 4.3rem); line-height: 1.03; letter-spacing: -.04em; }
+  .lead { max-width: 760px; margin: 18px auto 0; color: var(--muted); font-size: clamp(1.02rem, 2.2vw, 1.22rem); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; margin-top: 38px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 12px; box-shadow: var(--shadow); }
+  .stat strong { display: block; font-size: 1.45rem; letter-spacing: -.02em; line-height: 1.15; }
+  .stat span { display: block; margin-top: 4px; color: var(--muted); font-size: .82rem; }
+
+  /* Secciones */
+  section { padding: 46px 0; }
+  .kicker { margin: 0 0 6px; color: var(--blue); font-weight: 700; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { margin: 0; font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; }
+  .section-lead { max-width: 780px; margin: 12px 0 0; color: var(--muted); font-size: 1.02rem; }
+  .section-head { margin-bottom: 24px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .card h3 { margin: 10px 0 8px; font-size: 1.08rem; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: .94rem; }
+  .card ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: .92rem; }
+  .card li { margin: 4px 0; }
+  .icon {
+    width: 42px; height: 42px; border-radius: 12px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 1.3rem;
+    background: var(--soft); border: 1px solid var(--line);
+  }
+  .card.blue .icon { background: color-mix(in srgb, var(--blue) 13%, transparent); }
+  .card.green .icon { background: color-mix(in srgb, var(--green) 14%, transparent); }
+  .card.purple .icon { background: color-mix(in srgb, var(--purple) 14%, transparent); }
+  .card.orange .icon { background: color-mix(in srgb, var(--orange) 14%, transparent); }
+  .card.red .icon { background: color-mix(in srgb, var(--red) 14%, transparent); }
+
+  /* Capturas */
+  .shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (min-width: 720px) { .shots { grid-template-columns: repeat(4, 1fr); } }
+  .shots figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+  .shots img { display: block; width: 100%; height: auto; }
+  .shots figcaption { padding: 9px 10px 11px; text-align: center; color: var(--muted); font-size: .8rem; }
+  .desktop-shots { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+  @media (min-width: 720px) { .desktop-shots { grid-template-columns: 1fr 1fr; } }
+  .desktop-shots figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+  .desktop-shots img { display: block; width: 100%; height: auto; }
+  .desktop-shots figcaption { padding: 9px 12px 11px; text-align: center; color: var(--muted); font-size: .8rem; }
+
+  /* Tabla de permisos */
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); font-size: .92rem; vertical-align: top; }
+  thead th { background: var(--soft); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:not(:first-child), th:not(:first-child) { text-align: center; white-space: nowrap; }
+  .yes { color: var(--green); font-weight: 700; }
+  .no { color: var(--muted); }
+  @media (max-width: 640px) {
+    .table-wrap { overflow-x: visible; }
+    table { min-width: 0; }
+    thead { display: none; }
+    tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding: 13px 16px; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child { border-bottom: 0; }
+    tbody td { border: 0; padding: 0; text-align: left !important; white-space: normal !important; font-size: .88rem; }
+    tbody td:first-child { grid-column: 1 / -1; font-weight: 650; font-size: .93rem; }
+    tbody td:nth-child(2)::before { content: "Hijo/a: "; color: var(--muted); font-weight: 500; }
+    tbody td:nth-child(3)::before { content: "Padre/madre: "; color: var(--muted); font-weight: 500; }
+  }
+
+  /* Widget */
+  .widget-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+  @media (min-width: 860px) { .widget-grid { grid-template-columns: 1fr 1.25fr; } }
+  .demo-col { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .demo-caption { color: var(--muted); font-size: .82rem; text-align: center; margin: 0; }
+  .w {
+    background: #0e0e0e; color: #fff; border: 1px solid #2b2b2b; border-radius: 24px;
+    padding: 15px 16px; box-shadow: 0 14px 34px rgba(0, 0, 0, .28);
+    width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .w.small { max-width: 230px; }
+  .w-top { display: flex; align-items: center; gap: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: .09em; color: #9a9a9a; text-transform: uppercase; }
+  .w-dot { font-size: 10px; color: #e02128; }
+  .w-dot.blue { color: #4da3ff; }
+  .w-tools { margin-left: auto; color: #9a9a9a; font-size: 15px; letter-spacing: 0; }
+  .w-big { margin-top: 6px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .w-sub { margin-top: 2px; color: #9a9a9a; font-size: 11px; }
+  .w-hero { display: flex; align-items: center; gap: 10px; margin-top: 3px; }
+  .w-hero > div:first-child { flex: 1; min-width: 0; }
+  .w-side { text-align: right; }
+  .w-side small { display: block; color: #9a9a9a; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9px; letter-spacing: .09em; }
+  .w-side strong { font-size: 14px; }
+  .w-list { margin-top: 9px; padding-top: 7px; border-top: 1px solid #262626; display: grid; gap: 6px; }
+  .w-row { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+  .w-row .emoji { width: 20px; text-align: center; }
+  .w-row .name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-row .today { font-weight: 700; }
+  .w-row .month { color: #9a9a9a; font-size: 10px; min-width: 68px; text-align: right; }
+  .w-row .rate { color: #9a9a9a; min-width: 50px; text-align: right; font-weight: 500; }
+  .w-row .count { color: #4da3ff; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; }
+
+  /* Pasos */
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; counter-reset: step; }
+  .step { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px 20px; box-shadow: var(--shadow); }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 700; font-size: .9rem; margin-bottom: 10px;
+  }
+  .step h3 { margin: 0 0 6px; font-size: 1rem; }
+  .step p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+  /* Enlaces y roadmap */
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .link-card {
+    display: block; text-decoration: none; color: var(--text);
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 16px 18px; transition: border-color .15s ease, transform .15s ease;
+  }
+  .link-card:hover { border-color: var(--blue); transform: translateY(-1px); }
+  .link-card strong { display: block; font-size: .97rem; margin-bottom: 3px; }
+  .link-card span { color: var(--muted); font-size: .84rem; }
+  @media (prefers-reduced-motion: reduce) { .link-card { transition: none; } .link-card:hover { transform: none; } }
+
+  .roadmap-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow); }
+  .phases { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; list-style: none; }
+  .phases li { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: .88rem; }
+  .phases strong { display: block; font-size: .78rem; color: var(--blue); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 2px; }
+
+  .note { background: var(--soft); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; color: var(--muted); font-size: .88rem; }
+
+  footer { border-top: 1px solid var(--line); margin-top: 28px; padding: 26px 0 44px; color: var(--muted); font-size: .85rem; text-align: center; }
+  footer p { margin: 4px 0; }
+
+  @media print {
+    .top, .actions, .links, .desktop-shots { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card, .stat, .step, .roadmap-card, .table-wrap { box-shadow: none; }
+    section { padding: 20px 0; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">🏠 AppCasa</a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#hijos">Hijos</a>
+      <a href="#padres">Padres</a>
+      <a href="#app">App y NAS</a>
+      <a href="#widget">Widget</a>
+      <a href="#permisos">Permisos</a>
+      <a href="#privacidad">Privacidad</a>
+      <a href="#documentacion">Documentación</a>
+    </nav>
+    <a class="btn small" href="https://github.com/Cibervanon/APPCASA/releases/latest">Descargar APK</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <div class="wrap">
+    <section class="hero">
+      <p class="eyebrow">App privada de tareas y propinas para la familia</p>
+      <h1>AppCasa</h1>
+      <p class="lead">Las tareas y propinas de casa, ordenadas y privadas. Se instala en el móvil como una app, se aloja en tu NAS de UGREEN y no depende de ninguna nube. Sin cuotas, sin anuncios y sin rastreo.</p>
+      <div class="actions">
+        <a class="btn" href="https://github.com/Cibervanon/APPCASA/releases/latest">Descargar APK del widget</a>
+        <a class="btn alt" href="docs/INSTALACION-NAS.md">Instalar en el NAS</a>
+        <a class="btn alt" href="https://github.com/Cibervanon/APPCASA">Ver en GitHub</a>
+      </div>
+      <div class="stats" aria-label="Cifras de AppCasa">
+        <div class="stat"><strong>2</strong><span>administradores (padre y madre)</span></div>
+        <div class="stat"><strong>48</strong><span>personajes de perfil</span></div>
+        <div class="stat"><strong>12</strong><span>logros para desbloquear</span></div>
+        <div class="stat"><strong>14</strong><span>copias automáticas guardadas</span></div>
+        <div class="stat"><strong>0 €</strong><span>de cuotas o suscripciones</span></div>
+        <div class="stat"><strong>100 %</strong><span>de los datos en tu NAS</span></div>
+      </div>
+    </section>
+
+    <section id="capturas">
+      <div class="section-head">
+        <p class="kicker">Capturas reales</p>
+        <h2>Así se ve AppCasa</h2>
+        <p class="section-lead">Pantallas hechas con la app real y datos de ejemplo. Todas las capturas de móvil miden lo mismo y el diseño se adapta del móvil al ordenador.</p>
+      </div>
+      <div class="shots">
+        <figure><img src="screenshots/01-inicio-sesion.png" alt="Pantalla de inicio de sesión con las cuentas de la familia" loading="lazy"><figcaption>Entrar con tu cuenta</figcaption></figure>
+        <figure><img src="screenshots/03-hoy.png" alt="Pantalla Hoy con las tareas del día y lo ganado" loading="lazy"><figcaption>Hoy: tareas y propina</figcaption></figure>
+        <figure><img src="screenshots/04-mes-resumen.png" alt="Resumen del mes por hijo y por tarea" loading="lazy"><figcaption>Resumen del mes</figcaption></figure>
+        <figure><img src="screenshots/06-mes-comparar.png" alt="Comparativa del mes entre los hijos" loading="lazy"><figcaption>Comparar hijos</figcaption></figure>
+        <figure><img src="screenshots/08-dinero.png" alt="Pantalla de dinero con pagos, bonificaciones y saldo pendiente" loading="lazy"><figcaption>Dinero y pagos</figcaption></figure>
+        <figure><img src="screenshots/09-metas.png" alt="Metas de ahorro con barras de progreso y logros" loading="lazy"><figcaption>Metas y logros</figcaption></figure>
+        <figure><img src="screenshots/11-familia.png" alt="Pantalla de familia para gestionar hijos y administradores" loading="lazy"><figcaption>Familia</figcaption></figure>
+        <figure><img src="screenshots/17-mi-perfil.png" alt="Hoja de mi perfil para elegir personaje, emoji y color" loading="lazy"><figcaption>Mi perfil</figcaption></figure>
+      </div>
+      <div class="desktop-shots">
+        <figure><img src="screenshots/15-escritorio-hoy.png" alt="AppCasa en el ordenador: pantalla Hoy con barra lateral" loading="lazy"><figcaption>En el ordenador: Hoy</figcaption></figure>
+        <figure><img src="screenshots/16-escritorio-mes.png" alt="AppCasa en el ordenador: resumen del mes" loading="lazy"><figcaption>En el ordenador: Mes</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="hijos">
+      <div class="section-head">
+        <p class="kicker">Para hijos e hijas</p>
+        <h2>Marcar, ver y ahorrar</h2>
+      </div>
+      <div class="grid">
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">✅</span>
+          <h3>Marcar tareas en un toque</h3>
+          <p>Botones grandes de <strong>+</strong> y <strong>−</strong>. Una pulsación por cada vez que haces la tarea (×1, ×2… hasta ×20) y <strong>Deshacer</strong> al instante si te equivocas.</p>
+        </article>
+        <article class="card purple">
+          <span class="icon" aria-hidden="true">👀</span>
+          <h3>Ver a tus hermanos</h3>
+          <p>En Hoy y en Mes puedes consultar lo que llevan ganado los demás. Los botones de sus tareas salen desactivados: cada uno solo marca lo suyo.</p>
+        </article>
+        <article class="card green">
+          <span class="icon" aria-hidden="true">🎭</span>
+          <h3>Mi perfil</h3>
+          <p>Elige tu <strong>personaje</strong> entre 48, escribe otro emoji si quieres y escoge tu <strong>color</strong>. El botón «Sorpréndeme» lo elige al azar. Se actualiza al momento en la app y en la pantalla de entrar.</p>
+        </article>
+        <article class="card orange">
+          <span class="icon" aria-hidden="true">🔐</span>
+          <h3>Mi PIN, a mi manera</h3>
+          <p>Teclado de 4 números para entrar. Puedes cambiarlo desde <strong>Ajustes → Cambiar mi PIN</strong> pidiendo el actual; al cambiarlo se cierran las sesiones abiertas en otros dispositivos.</p>
+        </article>
+        <article class="card red">
+          <span class="icon" aria-hidden="true">🎯</span>
+          <h3>Metas, rachas y 12 logros</h3>
+          <p>Crea metas de ahorro con barra de progreso, cuida tu racha de días y desbloquea 12 insignias. El <strong>modo vacaciones</strong> no rompe la racha.</p>
+        </article>
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">📶</span>
+          <h3>Avisos y modo sin conexión</h3>
+          <p>Recordatorio push opcional si no has marcado tareas. Si te quedas sin Wi-Fi, la app sigue funcionando: marcas igual y los cambios se envían solos al volver la red.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="padres">
+      <div class="section-head">
+        <p class="kicker">Para padres y madres</p>
+        <h2>Control total, sin papeleo</h2>
+      </div>
+      <div class="grid">
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">📝</span>
+          <h3>Corregir cualquier día</h3>
+          <p>Desde <strong>Mes → Día a día</strong> edita cantidades y notas de cualquier fecha de un mes abierto. También puedes elegir a un hijo en Hoy y marcar o desmarcar por él.</p>
+        </article>
+        <article class="card green">
+          <span class="icon" aria-hidden="true">🧺</span>
+          <h3>Tareas y tarifas</h3>
+          <p>Lista única para todos. Crea, edita icono, nombre y tarifa, pausa, ordena o elimina tareas. Si cambias una tarifa, la app pregunta si aplicarla a lo ya marcado en meses abiertos; los meses cerrados nunca cambian.</p>
+          <ul>
+            <li>De serie: Lavadora 4 €, Lavavajillas 3 €, Limpieza del suelo 4 €.</li>
+          </ul>
+        </article>
+        <article class="card purple">
+          <span class="icon" aria-hidden="true">👨‍👩‍👧‍👦</span>
+          <h3>Familia y cuentas</h3>
+          <p>Crea una cuenta por hijo con su PIN, cambia nombre, personaje o color, pausa o elimina cuentas. Si cambias el PIN de un hijo se cierran sus sesiones. Gestiona también los administradores y sus contraseñas.</p>
+        </article>
+        <article class="card orange">
+          <span class="icon" aria-hidden="true">📅</span>
+          <h3>Cierre de mes y comparativa</h3>
+          <p><strong>Cerrar mes</strong> guarda una foto fija del resumen y bloquea cambios; se puede reabrir. Compara hijos, revisa el historial anual y exporta el mes en CSV (Excel) o PDF para imprimir.</p>
+        </article>
+        <article class="card red">
+          <span class="icon" aria-hidden="true">💶</span>
+          <h3>Dinero claro</h3>
+          <p>Registra pagos cuando quieras, bonificaciones y descuentos con su motivo. La app calcula sola ganado, pagado y pendiente, con historial mes a mes de todo el año.</p>
+        </article>
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">🛠️</span>
+          <h3>Ajustes y control</h3>
+          <p>Nombre de la familia, recordatorios y hora, modo vacaciones, copias automáticas y manuales, registro de actividad de todo lo que cambia y cambio de tu propia contraseña y perfil.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="app">
+      <div class="section-head">
+        <p class="kicker">La app y el NAS</p>
+        <h2>Instálala una vez, se actualiza sola</h2>
+      </div>
+      <div class="grid">
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">📱</span>
+          <h3>PWA instalable</h3>
+          <p>Se instala desde el navegador en Android e iPhone, se abre a pantalla completa con su icono y tiene temas claro, oscuro y automático. En el ordenador muestra barra lateral y pantalla ancha.</p>
+        </article>
+        <article class="card green">
+          <span class="icon" aria-hidden="true">🔄</span>
+          <h3>Siempre al día</h3>
+          <p>La app avisa cuando hay versión nueva y se actualiza con <strong>Actualizar ahora</strong> o «Buscar actualizaciones», sin reinstalar. Todos los móviles usan la versión que sirve el NAS.</p>
+        </article>
+        <article class="card purple">
+          <span class="icon" aria-hidden="true">📴</span>
+          <h3>Sin conexión de verdad</h3>
+          <p>Service Worker propio con cola de cambios: marcar tareas sin red no se pierde ni se duplica (cada operación lleva un identificador único). Al volver la conexión se envía todo.</p>
+        </article>
+        <article class="card orange">
+          <span class="icon" aria-hidden="true">🐳</span>
+          <h3>Docker en tu NAS</h3>
+          <p>Un solo contenedor con web, servidor Node y SQLite. Imagen pública en <code>ghcr.io/cibervanon/appcasa:latest</code>, actualización nocturna con Watchtower a las 04:00 y HTTPS opcional con Tailscale.</p>
+        </article>
+        <article class="card red">
+          <span class="icon" aria-hidden="true">💾</span>
+          <h3>Copias y datos</h3>
+          <p>Copia de seguridad automática cada noche a las 03:00, se guardan 14. Todo vive en la carpeta <code>data</code> del NAS (base de datos y copias); restaurar es copiar un archivo.</p>
+        </article>
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">🛡️</span>
+          <h3>Privacidad por diseño</h3>
+          <p>Sin nube, sin anuncios, sin analítica y sin registro público. Contraseñas y PIN cifrados con <code>scrypt</code>, cookie de sesión <code>HttpOnly</code> y <code>SameSite=Lax</code>, protección CSRF y auditoría de cambios.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="widget">
+      <div class="section-head">
+        <p class="kicker">Android y Nothing OS</p>
+        <h2>Widget en la pantalla de inicio</h2>
+        <p class="section-lead">Una app Android muy pequeña, opcional, que muestra el resumen sin abrir AppCasa. Funciona junto con la PWA: mismas cuentas y mismos datos del NAS. Elige tamaño pequeño o grande estirándolo con el dedo; el contenido cambia según seas padre/madre o hijo/a.</p>
+      </div>
+
+      <div class="widget-grid">
+        <div class="demo-col">
+          <div class="w small" role="img" aria-label="Ejemplo de widget pequeño de un hijo: 7 euros hoy, mes 165 euros, 2 de 3 tareas">
+            <div class="w-top"><span class="w-dot blue">●</span> FRANCISCO · HOY</div>
+            <div class="w-big">7,00 €</div>
+            <div class="w-sub">Mes 165 € · 2/3 tareas</div>
+          </div>
+          <p class="demo-caption">Diseño del widget pequeño (2 × 2) de un hijo o hija</p>
+        </div>
+        <div class="demo-col">
+          <div class="w" role="img" aria-label="Ejemplo de widget grande de un padre o madre: 14 euros hoy, mes 300 euros, y cada hijo con lo de hoy y lo del mes">
+            <div class="w-top"><span class="w-dot">●</span> NUESTRA CASA <span class="w-tools">↻ ⚙</span></div>
+            <div class="w-hero">
+              <div>
+                <div class="w-big">14,00 €</div>
+                <div class="w-sub">Hoy · 2 hijos</div>
+              </div>
+              <div class="w-side"><small>MES</small><strong>300 €</strong></div>
+            </div>
+            <div class="w-list">
+              <div class="w-row"><span class="emoji">👦</span><span class="name">Francisco</span><span class="today">7,00 €</span><span class="month">mes 165 €</span></div>
+              <div class="w-row"><span class="emoji">👧</span><span class="name">María</span><span class="today">7,00 €</span><span class="month">mes 135 €</span></div>
+            </div>
+          </div>
+          <p class="demo-caption">Diseño del widget grande (4 × 2 o más) de un padre o madre</p>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 20px;">
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">👦</span>
+          <h3>Si entras como hijo/a</h3>
+          <ul>
+            <li><strong>Pequeño:</strong> lo ganado hoy, lo del mes y tareas hechas (ej. 2/3).</li>
+            <li><strong>Grande:</strong> tu avatar y nombre, importe de hoy, tareas con ×veces y euros, mes, pendiente y racha.</li>
+          </ul>
+        </article>
+        <article class="card orange">
+          <span class="icon" aria-hidden="true">👩</span>
+          <h3>Si entras como padre/madre</h3>
+          <ul>
+            <li><strong>Pequeño:</strong> total ganado hoy por todos, mes y número de hijos.</li>
+            <li><strong>Grande:</strong> nombre de la familia, total de hoy, total del mes y cada hijo con lo de hoy y lo del mes.</li>
+          </ul>
+        </article>
+        <article class="card green">
+          <span class="icon" aria-hidden="true">⚙️</span>
+          <h3>Detalles útiles</h3>
+          <ul>
+            <li>Botón <strong>↻</strong> para actualizar y <strong>⚙</strong> para cambiar de cuenta en el grande.</li>
+            <li>Tocar el widget abre AppCasa. Se actualiza cada 30 minutos y al cambiar de tamaño.</li>
+            <li>Guarda el último resumen para mostrarlo sin conexión («sin conexión»).</li>
+            <li>APK firmado con clave fija: las versiones nuevas se instalan encima conservando la sesión.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="actions" style="justify-content: flex-start; margin-top: 18px;">
+        <a class="btn" href="https://github.com/Cibervanon/APPCASA/releases/latest">Descargar APK (GitHub Releases)</a>
+        <a class="btn alt" href="docs/ANDROID-WIDGET.md">Guía del widget</a>
+      </div>
+    </section>
+
+    <section id="permisos">
+      <div class="section-head">
+        <p class="kicker">Roles</p>
+        <h2>Quién puede hacer qué</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th scope="col">Acción</th><th scope="col">Hijo/a</th><th scope="col">Padre/madre</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Marcar sus propias tareas del día de hoy</td><td class="yes">Sí</td><td class="yes">Sí, también por un hijo</td></tr>
+            <tr><td>Ver las tareas y ganancias de todos</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+            <tr><td>Corregir cantidades y notas de cualquier día (mes abierto)</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Crear, editar, pausar, ordenar o eliminar tareas y tarifas</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Crear y editar metas de ahorro</td><td class="yes">Propias</td><td class="yes">De cualquier hijo</td></tr>
+            <tr><td>Registrar pagos, bonificaciones y descuentos</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Cerrar y reabrir el mes</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Comparar hijos y ver el historial anual</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+            <tr><td>Exportar el mes en CSV o PDF</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+            <tr><td>Crear, pausar o eliminar cuentas y cambiar el PIN de un hijo</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Cambiar su personaje y su color</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+            <tr><td>Cambiar su propio PIN</td><td class="yes">Sí, pide el actual</td><td class="no">—</td></tr>
+            <tr><td>Cambiar su propia contraseña</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Recordatorios, vacaciones, copias y registro de actividad</td><td class="no">—</td><td class="yes">Sí</td></tr>
+            <tr><td>Usar el widget (pequeño o grande)</td><td class="yes">Sí</td><td class="yes">Sí</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="como-funciona">
+      <div class="section-head">
+        <p class="kicker">Cómo funciona</p>
+        <h2>Todo se queda en tu casa</h2>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <h3>GitHub construye</h3>
+          <p>Cada cambio en <code>main</code> compila la web y publica la imagen Docker pública en GHCR. El flujo del widget compila el APK y lo publica en Releases cuando se sube una etiqueta.</p>
+        </article>
+        <article class="step">
+          <h3>Tu NAS lo sirve</h3>
+          <p>Un proyecto Docker en el UGREEN DXP4800 Plus con un contenedor y la carpeta <code>data</code>. Watchtower instala la imagen nueva por la noche y AppCasa hace su copia diaria.</p>
+        </article>
+        <article class="step">
+          <h3>Los móviles lo usan</h3>
+          <p>La PWA se instala desde el navegador y el APK del widget es opcional. Ambos leen y escriben en el mismo NAS, en casa por HTTP local o fuera por HTTPS con Tailscale.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="privacidad">
+      <div class="section-head">
+        <p class="kicker">Privacidad</p>
+        <h2>Sin nube ajena</h2>
+      </div>
+      <div class="grid">
+        <article class="card green">
+          <span class="icon" aria-hidden="true">🏠</span>
+          <h3>Los datos no salen de casa</h3>
+          <p>Cuentas, tareas, pagos, metas y copias viven en <code>casa.db</code> dentro de tu NAS. No hay servidores externos, ni anuncios, ni rastreadores, ni analítica.</p>
+        </article>
+        <article class="card blue">
+          <span class="icon" aria-hidden="true">🔑</span>
+          <h3>Accesos protegidos</h3>
+          <p>Contraseñas y PIN con <code>scrypt</code> y sal aleatoria. Sesión de 90 días con cookie <code>HttpOnly</code> y <code>SameSite=Lax</code>, límite de intentos y comprobación de permisos en el servidor.</p>
+        </article>
+        <article class="card orange">
+          <span class="icon" aria-hidden="true">📡</span>
+          <h3>Terceros solo si los pides</h3>
+          <p>Las notificaciones push usan el servicio del navegador (Google, Apple o Mozilla) y Tailscale cifra el tráfico fuera de casa. Son opcionales y están explicados en la guía de privacidad.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="evolucion">
+      <div class="section-head">
+        <p class="kicker">Mapa de evolución</p>
+        <h2>Lo que podría venir después</h2>
+        <p class="section-lead">Hay un documento con ideas, fases, a quién ayudaría cada una y qué no conviene hacer. <strong>Nada de eso está implementado</strong>: es un plan para pensar antes de programar.</p>
+      </div>
+      <div class="roadmap-card">
+        <ul class="phases">
+          <li><strong>Fase 1</strong> Consolidar: acciones en el widget, accesibilidad, avisos y estado del NAS.</li>
+          <li><strong>Fase 2</strong> Constancia y juego: más de 30 logros, retos semanales, niveles, racha familiar.</li>
+          <li><strong>Fase 3</strong> Organización: tareas por días, rotaciones, calendario, fotos de prueba.</li>
+          <li><strong>Fase 4</strong> Dinero: metas con aportes, paga automática, informes y recibos.</li>
+          <li><strong>Fase 5</strong> Familia: varias familias, cuenta de abuelos, roles finos.</li>
+          <li><strong>Fase 6</strong> Ecosistema: Home Assistant, calendario ICS, Wear OS, iOS, copias remotas.</li>
+        </ul>
+        <div class="actions" style="justify-content: flex-start; margin-top: 20px;">
+          <a class="btn alt" href="docs/ROADMAP.md">Leer el mapa de evolución completo</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="documentacion">
+      <div class="section-head">
+        <p class="kicker">Documentación</p>
+        <h2>Guías y enlaces</h2>
+      </div>
+      <div class="links">
+        <a class="link-card" href="docs/INSTALACION-NAS.md"><strong>Instalación en el NAS</strong><span>Docker en UGOS Pro, Tailscale, actualizaciones, copias y problemas frecuentes.</span></a>
+        <a class="link-card" href="docs/GUIA-DE-USO.md"><strong>Guía de uso</strong><span>El día a día: hijos, padres, cierre de mes, pagos, metas y widget.</span></a>
+        <a class="link-card" href="docs/ANDROID-WIDGET.md"><strong>Widget Android y Nothing OS</strong><span>Instalar el APK, conectar con el NAS, tamaños, roles y compilar.</span></a>
+        <a class="link-card" href="docs/PRIVACIDAD.md"><strong>Privacidad y seguridad</strong><span>Qué datos se guardan, cómo se protegen y recomendaciones para la familia.</span></a>
+        <a class="link-card" href="docs/ROADMAP.md"><strong>Mapa de evolución</strong><span>Ideas futuras, logros propuestos, fases y prioridades (no implementado).</span></a>
+        <a class="link-card" href="docs/DESARROLLO.md"><strong>Desarrollo</strong><span>Tecnologías, estructura, API, base de datos, pruebas y capturas.</span></a>
+        <a class="link-card" href="CHANGELOG.md"><strong>Historial de cambios</strong><span>Versiones de la app y del widget.</span></a>
+        <a class="link-card" href="README.md"><strong>README del repositorio</strong><span>Vista general, instalación rápida y estructura del proyecto.</span></a>
+      </div>
+    </section>
+
+    <div class="note">Esta página es un resumen de funcionalidades. La app real se sirve desde tu NAS y no necesita internet. Los datos de las capturas y del widget son de ejemplo.</div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>AppCasa</strong> · App 1.1.1 · Widget Android 1.0.1 · Licencia MIT</p>
+    <p>Hecha con cariño para casa. Sin cuotas, sin anuncios y sin nube ajena.</p>
+  </div>
+</footer>
+
+</body>
+</html>

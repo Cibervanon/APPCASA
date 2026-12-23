@@ -4,6 +4,8 @@
 
 ![Licencia MIT](https://img.shields.io/badge/licencia-MIT-34C759) ![Node 24](https://img.shields.io/badge/Node.js-24-0A84FF) ![PWA](https://img.shields.io/badge/PWA-instalable-BF5AF2) ![Docker](https://img.shields.io/badge/Docker-listo-0A84FF) ![Android](https://img.shields.io/badge/Android-widget-3DDC84)
 
+📄 **[Todas las funcionalidades, con capturas (página HTML)](funcionalidades.html)** · 🗺️ **[Mapa de evolución: ideas futuras](docs/ROADMAP.md)**
+
 <p align="center">
   <img src="screenshots/03-hoy.png" width="230" alt="Pantalla Hoy: tareas del día y propina" />
   <img src="screenshots/06-mes-comparar.png" width="230" alt="Comparativa del mes entre los hijos" />
@@ -119,6 +121,8 @@ Detalles y recomendaciones: **[docs/PRIVACIDAD.md](docs/PRIVACIDAD.md)**.
 
 | Documento | Para qué sirve |
 |---|---|
+| [Funcionalidades (página HTML)](funcionalidades.html) | Todas las funciones actuales con capturas, tabla de permisos, widget y privacidad; se abre en cualquier navegador |
+| [Mapa de evolución](docs/ROADMAP.md) | Ideas futuras y planificación (logros nuevos, fases, a quién favorece cada una, qué no hacer); **nada está implementado** |
 | [Instalación en el NAS](docs/INSTALACION-NAS.md) | Docker en UGOS Pro, HTTPS con Tailscale, instalar en el móvil, actualizar, copias y problemas frecuentes |
 | [Widget para Android y Nothing OS](docs/ANDROID-WIDGET.md) | Descargar e instalar el APK, conectar con el NAS, tamaños y roles, compilar y publicar versiones |
 | [Guía de uso](docs/GUIA-DE-USO.md) | Cómo usar la app día a día: hijos, padres, cierre de mes, pagos, metas… |
@@ -140,8 +144,9 @@ appcasa/
 │  ├─ sw.template.js       Service Worker (caché sin conexión, push, actualización)
 │  └─ src/                 Páginas, componentes, estilos y lógica de la PWA
 ├─ android/                App Android del widget (Java, Gradle; APK en GitHub Releases)
-├─ docs/                   Manuales
+├─ docs/                   Manuales y mapa de evolución (ROADMAP.md)
 ├─ screenshots/            Capturas reales de la app
+├─ funcionalidades.html    Página HTML autocontenida con todas las funcionalidades
 ├─ scripts/                Generador de iconos y de capturas
 ├─ Dockerfile              Imagen única (web + servidor) para el NAS
 ├─ docker-entrypoint.sh    Ajusta los permisos de la carpeta de datos al arrancar
@@ -170,7 +175,7 @@ Comprobado antes de publicar la versión 1.1.1:
 
 ## Ideas para el futuro
 
-No están implementadas, quedan anotadas por si algún día apetece: tareas por días concretos de la semana, tareas con foto de prueba, pagos con propina automática por objetivos, varias familias en el mismo NAS, modo «solo lectura» para abuelos y notificaciones a los padres cuando se cierra el mes.
+Todo lo que se ha pensado para más adelante está en el **[mapa de evolución](docs/ROADMAP.md)**: fases, más de 30 logros propuestos, retos semanales, tareas por días, metas con aportes, cuenta de abuelos, varias familias en el mismo NAS, Home Assistant y qué cosas no conviene añadir. **Nada de eso está implementado**: es un documento de planificación.
 
 ## Licencia
 
