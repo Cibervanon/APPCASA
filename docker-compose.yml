@@ -1,0 +1,34 @@
+# AppCasa · Docker Compose para el NAS (UGREEN DXP4800 Plus / UGOS Pro)
+# Esta versión construye la imagen en el propio equipo:
+#   docker compose up -d --build
+# Los datos (base de datos y copias) se guardan en ./data.
+services:
+  appcasa:
+    build:
+      context: .
+      args:
+        BUILD_ID: ${BUILD_ID:-local}
+    image: appcasa:local
+    container_name: appcasa
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+      APP_TZ: ${TZ:-Europe/Madrid}
+      # Opcionales: notificaciones push. Si se dejan vacías, las claves se generan solas
+      # y se guardan en la base de datos.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:familia@appcasa.local}
+      # Opcional: marca la cookie de sesión como "Secure" (útil detrás de un proxy HTTPS).
+      # Con Tailscale o HTTPS directo no hace falta: AppCasa lo detecta solo.
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

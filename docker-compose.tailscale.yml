@@ -1,0 +1,53 @@
+# AppCasa + HTTPS con Tailscale (opcional, para instalar la app en el móvil con todas las funciones)
+#
+# Tailscale crea una red privada entre tus dispositivos y da a AppCasa una dirección HTTPS
+# sin abrir puertos en el router ni pagar un dominio. Así funcionan el modo sin conexión,
+# el botón de actualizar y las notificaciones.
+#
+# Antes de usarlo:
+#   1. Crea una cuenta gratuita en https://tailscale.com y genera una "auth key"
+#      (Settings > Keys > Generate auth key). Pégala en TS_AUTHKEY.
+#   2. Instala Tailscale en los móviles y entra con la misma cuenta.
+#   3. Cambia TS_CERT_DOMAIN por el nombre DNS de este equipo dentro de tu red Tailscale.
+#      Lo ves en la consola de Tailscale, en la pestaña DNS (p. ej. appcasa.tail1234.ts.net).
+#      El nombre debe coincidir con "hostname" (appcasa) o con el que elijas en la consola.
+#   4. Abre la app en https://<TS_CERT_DOMAIN>
+#
+# Archivo de configuración de Tailscale Serve: tailscale/config/serve.json
+# {
+#   "TCP": { "443": { "HTTPS": true } },
+#   "Web": {
+#     "${TS_CERT_DOMAIN}:443": {
+#       "Handlers": { "/": { "Proxy": "http://127.0.0.1:8080" } }
+#     }
+#   }
+# }
+services:
+  appcasa:
+    image: ghcr.io/USUARIO/appcasa:latest
+    container_name: appcasa
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      TZ: Europe/Madrid
+      APP_TZ: Europe/Madrid
+    volumes:
+      - ./data:/data
+
+  tailscale:
+    image: tailscale/tailscale:latest
+    container_name: appcasa-tailscale
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_CERT_DOMAIN: ${TS_CERT_DOMAIN:-appcasa.tail1234.ts.net}
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ./tailscale/state:/var/lib/tailscale
+      - ./tailscale/config:/config
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN

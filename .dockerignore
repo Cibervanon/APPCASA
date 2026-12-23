@@ -1,0 +1,17 @@
+**/node_modules
+web/dist
+data
+data-demo
+screenshots
+docs
+.git
+.github
+.tmp
+.cloud-attachments
+.freebuff
+*.log
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*

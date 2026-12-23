@@ -1,0 +1,158 @@
+# 🏠 AppCasa
+
+**Las tareas y propinas de casa, ordenadas y privadas.** Una app que se instala en el móvil como cualquier otra y se aloja en tu NAS de UGREEN. Sin cuotas, sin anuncios y sin nube ajena.
+
+![Licencia MIT](https://img.shields.io/badge/licencia-MIT-34C759) ![Node 24](https://img.shields.io/badge/Node.js-24-0A84FF) ![PWA](https://img.shields.io/badge/PWA-instalable-BF5AF2) ![Docker](https://img.shields.io/badge/Docker-listo-0A84FF)
+
+<p align="center">
+  <img src="screenshots/03-hoy.png" width="230" alt="Pantalla Hoy: tareas del día y propina" />
+  <img src="screenshots/06-mes-comparar.png" width="230" alt="Comparativa del mes entre los hijos" />
+  <img src="screenshots/13-hoy-oscuro.png" width="230" alt="Modo oscuro" />
+</p>
+
+## ¿Qué hace?
+
+Sustituye la hoja de Excel de tareas y propinas por una app de verdad:
+
+- Cada hijo marca sus tareas con un toque (una vez por cada vez que la hace: ×1, ×2…).
+- Los padres ven todo, pueden corregir cualquier día, cambiar tarifas, añadir o quitar tareas.
+- La app calcula sola la propina del mes, el total de cada hijo, lo pagado y lo pendiente.
+- Se instala en el móvil (Android e iPhone) y **todos usan siempre la misma versión**: la sirve el NAS.
+- Los datos no salen de casa: viven en una base de datos dentro de tu NAS.
+
+Tareas de serie (se pueden cambiar): 🧺 **Lavadora 4 €** · 🍽️ **Lavavajillas 3 €** · 🧹 **Limpieza del suelo 4 €**.
+
+## Funciones
+
+| Para los hijos | Para los padres | App y NAS |
+|---|---|---|
+| Pantalla «Hoy» con botones grandes | Editar cualquier día, cantidad y nota | Instalable en el móvil (PWA) |
+| Ver lo que gana cada hermano | Tarifas editables, con aviso al aplicar al mes abierto | Botón «Buscar actualizaciones» y aviso de versión nueva |
+| Metas de ahorro con barra de progreso | Pagos, bonificaciones y descuentos | Funciona por HTTPS y en red local |
+| Rachas y 12 logros | Cierre de mes con foto fija del resumen | Copia de seguridad automática cada noche |
+| Recordatorio si no marcan tareas | Exportar a CSV (Excel) y PDF para imprimir | Registro de actividad de todo lo que cambia |
+| Deshacer al instante | Comparar hijos y ver el historial anual | Modo sin conexión: se marca sin red y se envía al volver |
+| Teclado PIN de 4 números | Modo vacaciones y cuentas activas/pausadas | Contraseñas y PIN cifrados (scrypt) |
+
+## Capturas
+
+Todas las capturas están hechas con la app real (`scripts/screenshots.mjs`) sobre los datos de demostración.
+
+| Inicio de sesión | PIN | Hoy (admin) | Resumen del mes |
+|---|---|---|---|
+| ![Inicio de sesión](screenshots/01-inicio-sesion.png) | ![PIN](screenshots/02-pin.png) | ![Hoy](screenshots/03-hoy.png) | ![Resumen](screenshots/04-mes-resumen.png) |
+
+| Día a día | Editar día | Dinero | Metas y logros |
+|---|---|---|---|
+| ![Día a día](screenshots/05-mes-dia-a-dia.png) | ![Editar día](screenshots/07-editar-dia.png) | ![Dinero](screenshots/08-dinero.png) | ![Metas](screenshots/09-metas.png) |
+
+| Tareas y tarifas | Familia | Ajustes | Mes en modo oscuro |
+|---|---|---|---|
+| ![Tareas](screenshots/10-tareas.png) | ![Familia](screenshots/11-familia.png) | ![Ajustes](screenshots/12-ajustes.png) | ![Mes oscuro](screenshots/14-mes-oscuro.png) |
+
+**En el ordenador** (barra lateral y pantalla ancha):
+
+![Hoy en escritorio](screenshots/15-escritorio-hoy.png)
+![Mes en escritorio](screenshots/16-escritorio-mes.png)
+
+## Instalación en el NAS (UGREEN DXP4800 Plus)
+
+Guía paso a paso, con HTTPS, instalación en el móvil, copias y solución de problemas: **[docs/INSTALACION-NAS.md](docs/INSTALACION-NAS.md)**.
+
+Resumen:
+
+1. Sube este repositorio a GitHub. La acción incluida construye la imagen Docker y la publica en `ghcr.io`.
+2. En el NAS: **Docker → Proyecto → Crear**, pega [`docker-compose.ghcr.yml`](docker-compose.ghcr.yml) (cambiando `USUARIO` por tu usuario de GitHub) y pulsa **Desplegar**.
+3. Abre `http://IP-DEL-NAS:8080` y crea la familia: nombre, los dos administradores (papá y mamá) y listo. Después añade las cuentas de los hijos.
+4. Opcional pero recomendado: activa **HTTPS con Tailscale** para instalar la app en los móviles con modo sin conexión y notificaciones.
+
+¿Prefieres compilar en el propio NAS sin GitHub? Usa [`docker-compose.yml`](docker-compose.yml):
+
+```bash
+docker compose up -d --build
+```
+
+Los datos se guardan en la carpeta `./data` (`casa.db` y `backups/`). Nada más que configurar.
+
+## Probar en tu ordenador
+
+```bash
+npm run setup     # instala dependencias del servidor y de la web
+npm run build     # compila la interfaz web
+npm run demo      # crea datos de ejemplo: Mamá/Papá (demo1234) y Francisco/María (PIN 1234)
+DATA_DIR=data-demo npm start
+```
+
+Abre `http://127.0.0.1:8080`. En Windows (Git Bash): `DATA_DIR=data-demo npm start`; en PowerShell: `$env:DATA_DIR="data-demo"; npm start`.
+
+Cuentas de demostración: **Mamá** y **Papá** con contraseña `demo1234`; **Francisco** y **María** con PIN `1234`.
+
+Para empezar de cero (sin datos de ejemplo): borra `data-demo/` y ejecuta `npm start`; la app te llevará al asistente de configuración inicial.
+
+## Privacidad
+
+- **Todo se queda en tu NAS.** No hay servidores externos, ni anuncios, ni rastreadores, ni analítica.
+- Las contraseñas y los PIN se guardan cifrados con `scrypt` y sal aleatoria; nunca en texto plano.
+- Las sesiones usan una cookie `HttpOnly` + `SameSite=Lax`; las peticiones que modifican datos rechazan orígenes externos.
+- Copia de seguridad automática diaria de la base de datos (se guardan 14) dentro del propio NAS.
+- No hay registro público: solo entra quien tenga una cuenta creada por un administrador.
+- Las notificaciones push (opcionales) van por los servicios del propio navegador (Google/Apple/Mozilla); el contenido lo genera tu NAS.
+
+Detalles y recomendaciones: **[docs/PRIVACIDAD.md](docs/PRIVACIDAD.md)**.
+
+## Documentación
+
+| Documento | Para qué sirve |
+|---|---|
+| [Instalación en el NAS](docs/INSTALACION-NAS.md) | Docker en UGOS Pro, HTTPS con Tailscale, instalar en el móvil, actualizar, copias y problemas frecuentes |
+| [Guía de uso](docs/GUIA-DE-USO.md) | Cómo usar la app día a día: hijos, padres, cierre de mes, pagos, metas… |
+| [Privacidad y seguridad](docs/PRIVACIDAD.md) | Qué datos se guardan, dónde, cómo se protegen y qué hacer si pierdes el móvil o el NAS |
+| [Desarrollo](docs/DESARROLLO.md) | Tecnologías, estructura, API, base de datos, pruebas y cómo regenerar capturas |
+| [Seguridad](SECURITY.md) | Cómo comunicar un problema de seguridad |
+| [Cambios](CHANGELOG.md) | Historial de versiones |
+
+## Estructura del repositorio
+
+```text
+appcasa/
+├─ server/                 Servidor Node.js + Express + SQLite (sin dependencias nativas)
+│  ├─ src/                 Código del servidor (rutas, base de datos, lógica, copias, push)
+│  ├─ scripts/             Datos de demostración y recuperación de contraseñas
+│  └─ test/                Pruebas de integración (node --test)
+├─ web/                    Interfaz React + TypeScript + Vite (PWA)
+│  ├─ public/              Manifest, iconos
+│  ├─ sw.template.js       Service Worker (caché sin conexión, push, actualización)
+│  └─ src/                 Páginas, componentes, estilos y lógica de la PWA
+├─ docs/                   Manuales
+├─ screenshots/            Capturas reales de la app
+├─ scripts/                Generador de iconos y de capturas
+├─ Dockerfile              Imagen única (web + servidor) para el NAS
+├─ docker-compose.yml      Proyecto Docker que compila en el NAS
+├─ docker-compose.ghcr.yml Proyecto Docker con la imagen publicada en GitHub
+├─ docker-compose.tailscale.yml  Variante opcional con HTTPS de Tailscale
+└─ .github/workflows/      Construcción automática de la imagen
+```
+
+## Pruebas y calidad
+
+```bash
+npm test                                  # pruebas de integración del servidor (base de datos temporal)
+npm --prefix web run build                # comprobación de tipos + compilación
+BASE_URL=http://127.0.0.1:8090 npm run screenshots   # capturas y comprobación visual sin errores
+```
+
+Comprobado antes de publicar la versión 1.0.0:
+
+- 3 pruebas de integración del servidor: configuración inicial y permisos, tarifas con cierre y reapertura de mes, pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría.
+- Navegador real (Chrome): login con PIN, marcar y deshacer, persistencia, service worker activo, «Buscar actualizaciones» → «Actualizar ahora» con recarga de archivos nuevos, modo sin conexión con envío posterior, edición de un día como administrador y capturas en móvil, escritorio y modo oscuro.
+- Sin errores de consola en la app.
+
+> La imagen Docker está preparada para el DXP4800 Plus (amd64) y el Dockerfile es multi-etapa estándar, pero **no se ha podido construir ni arrancar dentro de un Docker real en el equipo de desarrollo**. Si al desplegar en el NAS algo falla, los registros del proyecto en la app Docker muestran la causa.
+
+## Ideas para el futuro
+
+No están implementadas, quedan anotadas por si algún día apetece: tareas por días concretos de la semana, tareas con foto de prueba, pagos con propina automática por objetivos, varias familias en el mismo NAS, modo «solo lectura» para abuelos y notificaciones a los padres cuando se cierra el mes.
+
+## Licencia
+
+[MIT](LICENSE). Hecha con cariño para casa.

@@ -1,0 +1,155 @@
+# Guía de uso de AppCasa
+
+Una guía sencilla para el día a día. Para instalar la app en el NAS, mira [INSTALACION-NAS.md](INSTALACION-NAS.md).
+
+## 1. Entrar en la app
+
+1. Abre la app (o la dirección `http://IP-DEL-NAS:8080` / `https://…ts.net`).
+2. Elige tu nombre en la lista.
+3. **Si eres hijo/a:** escribe tu **PIN de 4 números** en el teclado.
+   **Si eres padre/madre:** escribe tu **contraseña**.
+
+La sesión se recuerda en ese dispositivo durante 90 días mientras lo uses. Para cambiar de persona, pulsa el icono de salir (en el ordenador está abajo a la izquierda; en el móvil, en **Ajustes**).
+
+La primera vez que se abre la app (NAS recién instalado) aparece el **asistente**: nombre de la familia y las dos cuentas de administrador.
+
+## 2. Pantalla «Hoy»: marcar tareas
+
+Es la pantalla principal.
+
+- Arriba se ve **cuánto lleva ganado hoy** la persona elegida.
+- Debajo está la lista de **Tareas de hoy**, la misma para todos. Cada tarea muestra su icono, nombre, tarifa y un botón grande **＋** para marcar.
+- Pulsa **＋** una vez por cada vez que se hace la tarea (por ejemplo, dos lavadoras → pulsa dos veces; verás **×2**).
+- Si te equivocas, pulsa **−** o **Deshacer** en el aviso que aparece abajo. Durante unos segundos puedes deshacer lo último que hayas marcado.
+- Las tareas marcadas hoy que no se pueden volver a pulsar (o las que ya no están activas) aparecen en **También hoy**.
+
+**Quién ve qué:**
+
+- **Hijos:** ven sus tareas y las de sus hermanos con los botones desactivados (solo pueden marcar las suyas). Así cada uno ve lo que gana el otro. Solo pueden marcar días cercanos a hoy (±1 día): el día de hoy, ayer y mañana, por si se marca justo pasada la medianoche.
+- **Padres/madres:** eligen a cualquier hijo con las pestañas de arriba y pueden marcar o desmarcar por él. Además, pueden corregir cualquier día desde **Mes**.
+
+**Sin conexión:** si en algún momento te quedas sin Wi-Fi, la app sigue funcionando. Verás un aviso de «sin conexión»; puedes marcar igualmente y, cuando vuelva la red, los cambios se envían solos.
+
+## 3. Pantalla «Mes»
+
+Sirve para revisar y corregir el mes completo. Arriba se cambia de mes con las flechas y se ve si está **Abierto** o **Cerrado**.
+
+### Resumen
+
+Una tarjeta por hijo con:
+
+- Total de tareas hechas y **total ganado** en el mes.
+- Desglose por tarea (cuántas veces y cuánto suma cada una).
+- Botones **CSV** e **Imprimir / PDF** para descargar o imprimir el mes. Si eres administrador, aquí también tienes **Cerrar mes** / **Reabrir mes**.
+
+### Día a día
+
+Una tabla con un día por fila. Arriba eliges el hijo y si quieres ver **Todos los días** o solo los que tienen **Con actividad**. En el móvil se ve la fila del día con los iconos de las tareas; en el ordenador, la tabla completa.
+
+- **Administradores:** toca un día para abrir **Editar día** y poner la cantidad exacta de cada tarea (×0, ×1, ×2…) y una nota. Es la forma de corregir un olvido o un error.
+- Los importes de cada día se calculan con la tarifa de la tarea en ese momento.
+
+### Comparar
+
+Una vista con la comparación entre hijos: totales, tareas y **historial anual** de meses anteriores, para ver la evolución de cada uno.
+
+### Cerrar y reabrir el mes
+
+- **Cerrar mes** (administradores): guarda una **foto fija** del resumen de ese mes (totales, tareas y tarifas de ese momento). Mientras esté cerrado, nadie puede cambiar días ni tarifas de ese mes.
+- **Reabrir mes** (administradores): lo devuelve a abierto si hace falta corregir algo. Al cerrar de nuevo se actualiza la foto.
+
+Recomendación: cerrar el mes cuando ya no queden correcciones pendientes, por ejemplo el último día del mes o el primero del siguiente.
+
+## 4. Pantalla «Dinero»
+
+Muestra el dinero de cada hijo en el año elegido (se cambia con las flechas de año).
+
+- **Ganado:** suma de las tareas de todos los meses (con las tarifas aplicadas en cada momento).
+- **Ajustes:** bonificaciones (positivas) o descuentos (negativas) que ponen los padres, con su motivo. Por ejemplo, +2 € por ayudar con algo extra, −1 € por algo acordado.
+- **Pagado:** lo que ya se ha entregado al hijo.
+- **Pendiente:** lo que aún se le debe. La cuenta es: **ganado + ajustes − pagado**.
+
+**Registrar un pago (padres):** botón **Registrar pago**, elige hijo, importe, fecha y una nota opcional («Pago de noviembre», «Semana del 15»…). Se puede pagar cuando se quiera: cada semana, a final de mes, cuando el hijo lo pida… Los pagos se pueden eliminar si se hicieron por error.
+
+**Bonificación o descuento (padres):** botón **Ajuste**, elige hijo, importe (positivo o negativo), motivo y fecha.
+
+**Historial del año:** debajo aparece el resumen mes a mes de cada hijo (ganado, pagado y pendiente), también el historial anual.
+
+## 5. Pantalla «Metas» y logros
+
+### Metas de ahorro
+
+Cada hijo puede crear sus metas (una bici, unos auriculares, un balón…) con un icono, un nombre y un precio. Los padres también pueden crear metas para cualquier hijo.
+
+- La barra de progreso se calcula con el **dinero pendiente** de cobro de ese hijo frente al precio de la meta: «lo que llevas ganado y aún no te han pagado».
+- Cuando el padre o la madre paga, el pendiente baja y la meta se «cobra». Por eso, si un hijo está ahorrando para algo, lo natural es **pagarle cuando llegue a la meta** (o anotar el pago que corresponda).
+- Los hijos pueden editar el nombre, el icono y el precio de sus metas, o eliminarlas. Los padres, las de cualquier hijo.
+
+### Rachas y logros
+
+- **Racha:** días seguidos con al menos una tarea marcada. Los días del modo vacaciones no cuentan ni rompen la racha.
+- **Logros:** 12 insignias que se desbloquean solos (primer día, primera semana completa, meses cerrados, metas cumplidas, etc.). Se ven por hijo en la misma pantalla.
+
+## 6. Pantalla «Tareas» (solo administradores)
+
+Aquí se gestiona la lista única de tareas y tarifas que usan todos los hijos.
+
+- **Nueva tarea:** icono, nombre, tarifa por vez y si está activa.
+- **Editar:** cambia icono, nombre, tarifa o actívala/páusala.
+  - Si cambias la tarifa de una tarea ya usada, la app pregunta si quieres **aplicar la nueva tarifa a las tareas ya marcadas de los meses abiertos**. Si lo marcas, se recalcula lo ganado en los meses abiertos con el nuevo precio; los meses cerrados nunca cambian. Si no lo marcas, el cambio solo afecta a lo que se marque a partir de ahora.
+- **Pausar/activar:** una tarea pausada no aparece en «Hoy», pero se conserva en el historial.
+- **Ordenar:** flechas para subir o bajar el orden en que aparecen.
+- **Eliminar:** deja de aparecer, pero las tareas ya marcadas se conservan en los meses anteriores.
+
+Las tareas iniciales son **Lavadora 4 €**, **Lavavajillas 3 €** y **Limpieza del suelo 4 €**.
+
+## 7. Pantalla «Familia» (solo administradores)
+
+- **Hijos e hijas:** crea una cuenta por hijo con nombre, avatar y **PIN de 4 números**. Puedes editar su nombre, avatar, PIN, activar o pausar la cuenta y eliminarla.
+  - Una cuenta **pausada** no puede entrar; su historial se conserva.
+  - Solo se puede **eliminar** una cuenta que no tenga historial (ni tareas, ni pagos, ni metas). Si ya tiene historial, la app te pedirá que la pauses: no podrá entrar y se conserva todo.
+- **Administradores:** las dos cuentas de padre y madre. Puedes cambiar nombre, avatar y contraseña (mínimo 8 caracteres), y crear otra cuenta de administrador si lo necesitas.
+- No puedes eliminarte a ti mismo ni quedarte sin poder administrar: siempre debe quedar al menos un administrador activo.
+
+## 8. Pantalla «Ajustes»
+
+Cada persona puede cambiar lo suyo; los padres ven además las secciones de administración.
+
+**Para todos:**
+
+- **Perfil:** cambia tu contraseña (padres) o tu PIN (hijos) y el avatar. Cierra la sesión en este dispositivo.
+- **Apariencia:** tema **Automático**, **Claro** u **Oscuro**.
+- **App → Instalar en el móvil:** botón de instalación (o instrucciones si el móvil necesita hacerlo a mano). La app recuerda si ya está instalada.
+- **App → Buscar actualizaciones:** consulta si el NAS tiene una versión nueva publicada. Si la hay, aparece **Actualizar ahora**: se recargan los archivos nuevos sin reinstalar nada. Si no hay cambios, dice «Estás al día» y muestra la versión.
+
+**Solo hijos → Notificaciones:**
+
+- **Avisarme si no marco tareas:** activa un recordatorio push a la hora que fijen los padres si ese día no se ha marcado ninguna tarea. No se envía en vacaciones.
+- Requiere HTTPS (Tailscale) y la app instalada. Botón **Probar** para comprobar que llegan.
+
+**Solo administradores:**
+
+- **Nombre de la familia:** se ve en la cabecera de la app.
+- **Recordatorios:** activar o desactivar los avisos diarios y elegir la hora (por defecto 20:00).
+- **Modo vacaciones:** indicar fecha de inicio y fin. Durante esos días no se envían recordatorios y las rachas no se rompen (en «Hoy» aparece un aviso mientras está activo).
+- **Copias de seguridad:** muestra la última copia y el botón para **hacer una copia ahora**. Se guardan en `data/backups` (14 días automáticos a las 03:00).
+- **Registro de actividad:** últimas 100 acciones (quién marcó, editó, pagó, cambió tarifas o ajustes…) con fecha y hora.
+- **Exportar:** elige un mes y descarga **CSV** (se abre en Excel) o **PDF** (se abre una página para imprimir o guardar como PDF desde el navegador).
+
+## 9. Preguntas rápidas
+
+**¿Y si un hijo hace una tarea dos veces el mismo día?** Pulsa **＋** dos veces: aparece ×2 y suma dos veces la tarifa.
+
+**¿Se puede pagar cuando se quiera?** Sí. El dinero se acumula como «pendiente» hasta que registres un pago, total o parcial, en cualquier momento.
+
+**¿Se puede cambiar una tarifa sin estropear meses anteriores?** Sí. Los meses cerrados no cambian nunca. En los abiertos, tú decides si aplica a lo ya marcado.
+
+**¿Los hijos ven lo que gana el otro?** Sí, en «Hoy» y en «Mes» pueden consultar a cualquiera, pero solo marcan sus propias tareas.
+
+**¿Puedo usar la app en dos móviles a la vez?** Sí; cada uno tiene su sesión. Los datos se guardan en el NAS y se ven al instante al recargar o cambiar de pantalla.
+
+**¿Qué pasa si dos personas marcan a la vez?** Cada marca se envía por separado y se suma; no se pierde ninguna. Si un móvil estaba sin conexión, enviará lo pendiente al volver.
+
+**¿Olvidé mi contraseña o PIN?** Lo restablece un administrador desde **Familia** (o desde el NAS con `reset-password.mjs`, ver [INSTALACION-NAS.md](INSTALACION-NAS.md#10-problemas-frecuentes)).
+
+**¿Cómo imprimo el resumen del mes?** En **Mes → Resumen**, botón **Imprimir / PDF**; o en **Ajustes → Exportar → PDF**. El navegador abre la vista de impresión; elige «Guardar como PDF» o tu impresora.

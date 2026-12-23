@@ -1,0 +1,27 @@
+# AppCasa · Docker Compose con imagen ya construida (recomendado para UGOS Pro)
+# 1. Sube este repositorio a GitHub. La acción incluida publica la imagen en GitHub Container Registry.
+# 2. Cambia USUARIO por tu usuario de GitHub (en minúsculas).
+# 3. En el NAS: Docker > Proyecto > Crear, pega este archivo y pulsa "Desplegar".
+# Los datos se guardan en la carpeta "data" que hay junto a este archivo.
+services:
+  appcasa:
+    image: ghcr.io/USUARIO/appcasa:latest
+    container_name: appcasa
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      TZ: Europe/Madrid
+      APP_TZ: Europe/Madrid
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:familia@appcasa.local}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
+    volumes:
+      - ./data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
