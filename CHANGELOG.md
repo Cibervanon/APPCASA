@@ -1,5 +1,20 @@
 # Historial de cambios
 
+## 1.1.1 — 23 de diciembre de 2026
+
+### Corregido
+
+- **Arranque en Docker:** `Error: unable to open database file` cuando la carpeta `data` del NAS pertenece a otro usuario. Ahora el contenedor arranca como root solo un momento, ajusta el propietario de `/data` al usuario `node` y ejecuta el servidor con ese usuario. Si el sistema de archivos no permite el cambio, arranca como root. También muestra un mensaje más claro si la base de datos no se puede abrir.
+
+### Añadido
+
+- **Actualización automática en el NAS:** `docker-compose.ghcr.yml` y `docker-compose.tailscale.yml` incluyen Watchtower, que cada noche a las 04:00 actualiza el contenedor `appcasa` si hay una imagen nueva. Solo se actualiza AppCasa y los datos no se tocan. Se puede quitar borrando el servicio `watchtower`.
+- `pull_policy: always` en el servicio `appcasa` para que «Re-desplegar» descargue siempre la última imagen.
+
+### Cambiado
+
+- **Galería del README uniforme:** todas las capturas de móvil miden 780 × 1688 (pantalla completa, sin páginas largas de distinta altura) y las de escritorio 1280 × 860. La galería se organiza en filas de 4 y 2 columnas.
+
 ## 1.1.0 — 23 de diciembre de 2026
 
 ### Añadido

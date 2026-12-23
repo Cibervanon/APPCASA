@@ -1,6 +1,6 @@
 # AppCasa · Docker Compose con la imagen ya construida (recomendado para UGOS Pro)
 #
-# Esta configuración ya apunta a la imagen publicada por GitHub Actions a partir de este
+# Esta configuración apunta a la imagen publicada por GitHub Actions a partir de este
 # repositorio: ghcr.io/cibervanon/appcasa:latest
 #
 # 1. Sube este archivo al NAS como  docker/appcasa/docker-compose.yml
@@ -8,10 +8,17 @@
 #     GitHub > tu repositorio > Packages > appcasa > Package settings > Change visibility > Public).
 # 2. En el NAS: app Docker > Proyecto > Crear, nombre "appcasa", carpeta docker/appcasa
 #    y pulsa "Desplegar".
+#
+# Actualizaciones: incluye Watchtower, que cada noche a las 04:00 mira si hay una imagen
+# nueva y recrea solo el contenedor "appcasa". Tus datos en "data" no se tocan.
+# Si no quieres actualizaciones automáticas, borra el servicio "watchtower" y la etiqueta
+# "com.centurylinklabs.watchtower.enable" del servicio "appcasa".
+#
 # Los datos se guardan en la carpeta "data" que se crea junto a este archivo.
 services:
   appcasa:
     image: ghcr.io/cibervanon/appcasa:latest
+    pull_policy: always
     container_name: appcasa
     restart: unless-stopped
     ports:
@@ -25,9 +32,24 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-}
     volumes:
       - ./data:/data
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/api/health"]
       interval: 30s
       timeout: 5s
       start_period: 10s
       retries: 3
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: appcasa-watchtower
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCHEDULE: "0 0 4 * * *"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_ROLLING_RESTART: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

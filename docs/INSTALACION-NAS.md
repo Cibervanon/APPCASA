@@ -93,6 +93,7 @@ Si el proyecto se queda en error:
 - Si dice `unauthorized` o `denied`: la imagen de `ghcr.io` sigue siendo privada. Vuelve a la Parte 1, punto 5.
 - Si dice `manifest unknown`: la Action aún no ha terminado o falló. Revisa **Actions** en GitHub.
 - Si dice que el puerto está ocupado: crea el `.env` con `APP_PORT=8090` (Parte 2.3) y pulsa **Re-desplegar**.
+- Si dice `Error: unable to open database file`: la carpeta `data` del NAS no deja escribir a la app. La imagen 1.1.1 y posteriores lo arreglan solas; actualiza el compose y la imagen (Parte 7) y vuelve a desplegar.
 
 ---
 
@@ -138,7 +139,7 @@ Los navegadores solo permiten **instalar la app de verdad** en la pantalla de in
    - Entra en **Settings → Keys → Generate auth key** y copia la clave que empieza por `tskey-auth-...` (guárdala, no la publiques).
    - Entra en **DNS** y activa **MagicDNS** y **HTTPS** (si te pregunta, acepta).
    - Apunta tu dominio de Tailscale, por ejemplo `tu-red.ts.net` (arriba en la consola o en la pestaña DNS).
-3. En `docker/appcasa` del NAS, sustituye el `docker-compose.yml` por el archivo [`docker-compose.tailscale.yml`](https://github.com/Cibervanon/APPCASA/blob/main/docker-compose.tailscale.yml) del repositorio. Ya incluye la app y Tailscale juntos.
+3. En `docker/appcasa` del NAS, sustituye el `docker-compose.yml` por el archivo [`docker-compose.tailscale.yml`](https://github.com/Cibervanon/APPCASA/blob/main/docker-compose.tailscale.yml) del repositorio. Ya incluye la app, Tailscale y la actualización automática juntos.
 4. Crea la carpeta `docker/appcasa/tailscale/config` y dentro un archivo `serve.json` con este contenido:
 
    ```json
@@ -161,7 +162,7 @@ Los navegadores solo permiten **instalar la app de verdad** en la pantalla de in
 
    Cambia `tu-red.ts.net` por tu dominio real de Tailscale. El nombre del equipo será `appcasa` (el `hostname` del contenedor) y la dirección final será `https://appcasa.tu-red.ts.net`.
 
-6. En la app **Docker** del NAS, abre el proyecto `appcasa`, pulsa **Re-desplegar** (o **Actualizar**) y espera a que los dos contenedores (`appcasa` y `appcasa-tailscale`) estén en ejecución. En **Registros** de `appcasa-tailscale` debe verse que se ha conectado.
+6. En la app **Docker** del NAS, abre el proyecto `appcasa`, pulsa **Re-desplegar** (o **Actualizar**) y espera a que los contenedores `appcasa`, `appcasa-tailscale` y `appcasa-watchtower` estén en ejecución. En **Registros** de `appcasa-tailscale` debe verse que se ha conectado.
 7. En un dispositivo con Tailscale instalado y conectado, abre **https://appcasa.tu-red.ts.net**. Debe aparecer la pantalla de entrar de AppCasa con el candado de conexión segura.
 
 > **Si tu UGOS ya trae Tailscale en el Centro de Aplicaciones**, puedes usar esa app en lugar del contenedor: instálala, inicia sesión, activa HTTPS y ejecuta una vez por SSH `tailscale serve --bg 8080`. La dirección que te muestre será la de AppCasa.
@@ -200,16 +201,28 @@ También puedes entrar desde el ordenador en `https://appcasa.tu-red.ts.net`: en
 
 **Actualizar solo la app en el móvil (sin tocar el NAS):** en **Ajustes → Buscar actualizaciones**. Si hay una versión nueva publicada en el NAS, aparecerá **«Actualizar ahora»** en el aviso de abajo; púlsalo y la app se recarga con los archivos nuevos sin reinstalar nada. Si no hay cambios, dice «Estás al día».
 
-**Publicar una versión nueva en el NAS:**
+**Publicar una versión nueva en el NAS (automático):**
+
+Los archivos `docker-compose.ghcr.yml` y `docker-compose.tailscale.yml` incluyen **Watchtower**, que cada noche a las 04:00 mira si hay una imagen nueva de AppCasa y recrea el contenedor `appcasa` con ella. Solo toca AppCasa: ni Tailscale ni tus datos se modifican.
 
 1. Sube los cambios al repositorio de GitHub (rama `main`).
 2. Espera a que la Action **«Publicar imagen Docker»** termine en verde (2–4 minutos).
-3. En el NAS: **Docker → Proyecto → `appcasa` → Re-desplegar** (o detén y vuelve a iniciar el proyecto). Descargará la imagen `latest` nueva.
-4. Abre la app en el móvil y pulsa **Actualizar ahora** cuando aparezca el aviso (o Ajustes → Buscar actualizaciones → Buscar).
+3. No tienes que hacer nada en el NAS: esa noche Watchtower descarga la imagen nueva y reinicia la app sola.
+4. Al día siguiente abre la app en el móvil y pulsa **Actualizar ahora** cuando aparezca el aviso (o Ajustes → Buscar actualizaciones → Buscar).
+
+**Actualizar al momento (sin esperar a la noche):** en el NAS, **Docker → Proyecto → `appcasa` → Re-desplegar**. El archivo incluye `pull_policy: always`, así que vuelve a descargar la última imagen. Si tu versión de UGOS reutiliza la imagen antigua, entra por SSH y fuerza la descarga:
+
+```bash
+cd /volume1/docker/appcasa
+sudo docker compose pull appcasa
+sudo docker compose up -d
+```
 
 Tus datos no se tocan: viven en `data`. Al arrancar, el servidor aplica solo los cambios de base de datos que hagan falta.
 
-> Opcional: puedes añadir [Watchtower](https://containrrr.dev/watchtower/) para que el NAS actualice los contenedores automáticamente. No viene incluido para que decidas tú cuándo se actualiza.
+> Si prefieres actualizar a mano, borra el servicio `watchtower` y la etiqueta `com.centurylinklabs.watchtower.enable` del servicio `appcasa` en `docker/appcasa/docker-compose.yml`, y pulsa Re-desplegar.
+>
+> Nota: este compose es nuevo (versión 1.1.1). Si tenías el anterior, sustituye `docker/appcasa/docker-compose.yml` por el nuevo `docker-compose.ghcr.yml` renombrado y redespliega.
 
 ---
 
@@ -236,6 +249,7 @@ Tus datos no se tocan: viven en `data`. Al arrancar, el servidor aplica solo los
 |---|---|
 | El proyecto no arranca: `unauthorized`, `denied` o `failed to resolve reference` | La imagen de `ghcr.io` es privada. Entra en GitHub → Packages → `appcasa` → Package settings → Danger Zone → Change visibility → **Public**. Después pulsa Re-desplegar. |
 | El proyecto no arranca: `manifest unknown` | La Action aún no ha terminado o ha fallado. Revisa **Actions** en GitHub y ejecuta el flujo otra vez. |
+| El registro dice `Error: unable to open database file` (`ERR_SQLITE_ERROR`) | La carpeta `docker/appcasa/data` no deja escribir al usuario de la app. La imagen 1.1.1 y posteriores lo arreglan solas al arrancar (ajustan los permisos y, si no se puede, arrancan como root). Actualiza el compose y la imagen (Parte 7). Si quieres arreglarlo a mano: por SSH `sudo chown -R 1000:1000 /volume1/docker/appcasa/data` y reinicia el proyecto. |
 | No abre `http://IP-DEL-NAS:8080` | Comprueba que el contenedor está «En ejecución» y «Saludable». Verifica la IP del NAS (no uses una IP de Docker). En el móvil, asegúrate de estar en la misma Wi-Fi. Si cambiaste `APP_PORT`, usa el puerto nuevo. |
 | El puerto 8080 está ocupado | Crea `docker/appcasa/.env` con `APP_PORT=8090`, pulsa Re-desplegar y entra por el puerto 8090. |
 | «Demasiados intentos» al entrar | Espera 10 minutos. Es la protección contra adivinanzas de PIN y contraseña (8 fallos seguidos). |
@@ -274,7 +288,7 @@ Para actualizar en la Ruta B: copia los archivos nuevos y repite `sudo docker co
 ## Lista de comprobación final
 
 - [ ] La Action «Publicar imagen Docker» está en verde y el paquete `appcasa` es público.
-- [ ] El proyecto `appcasa` aparece **En ejecución** y **Saludable** en la app Docker.
+- [ ] El proyecto `appcasa` aparece **En ejecución** y **Saludable** en la app Docker (con Watchtower incluido, se ven `appcasa` y `appcasa-watchtower`).
 - [ ] `http://IP-DEL-NAS:8080` abre la pantalla de entrar y ya existen los dos administradores y las tres tareas (4 €, 3 €, 4 €).
 - [ ] Cada hijo tiene su cuenta con PIN y has probado a marcar una tarea.
 - [ ] (Recomendado) Tailscale funciona y `https://…ts.net` abre la app con HTTPS.

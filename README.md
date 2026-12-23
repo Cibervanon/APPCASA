@@ -37,28 +37,23 @@ Tareas de serie (se pueden cambiar): 🧺 **Lavadora 4 €** · 🍽️ **Lavava
 
 ## Capturas
 
-Todas las capturas están hechas con la app real (`scripts/screenshots.mjs`) sobre los datos de demostración.
+Todas las capturas están hechas con la app real (`scripts/screenshots.mjs`) sobre los datos de demostración. Las de móvil tienen todas el mismo tamaño (390 × 844) y las de escritorio 1280 × 860, así la galería queda uniforme.
 
-| Inicio de sesión | PIN | Hoy (admin) | Resumen del mes |
+| Inicio de sesión | PIN | Hoy | Resumen del mes |
 |---|---|---|---|
-| ![Inicio de sesión](screenshots/01-inicio-sesion.png) | ![PIN](screenshots/02-pin.png) | ![Hoy](screenshots/03-hoy.png) | ![Resumen](screenshots/04-mes-resumen.png) |
+| ![Inicio de sesión](screenshots/01-inicio-sesion.png) | ![PIN](screenshots/02-pin.png) | ![Hoy](screenshots/03-hoy.png) | ![Resumen del mes](screenshots/04-mes-resumen.png) |
+| ![Día a día](screenshots/05-mes-dia-a-dia.png) | ![Comparar hijos](screenshots/06-mes-comparar.png) | ![Editar día](screenshots/07-editar-dia.png) | ![Dinero](screenshots/08-dinero.png) |
 
-| Día a día | Editar día | Dinero | Metas y logros |
+| Metas y logros | Tareas y tarifas | Familia | Ajustes |
 |---|---|---|---|
-| ![Día a día](screenshots/05-mes-dia-a-dia.png) | ![Editar día](screenshots/07-editar-dia.png) | ![Dinero](screenshots/08-dinero.png) | ![Metas](screenshots/09-metas.png) |
-
-| Tareas y tarifas | Familia | Ajustes | Mes en modo oscuro |
-|---|---|---|---|
-| ![Tareas](screenshots/10-tareas.png) | ![Familia](screenshots/11-familia.png) | ![Ajustes](screenshots/12-ajustes.png) | ![Mes oscuro](screenshots/14-mes-oscuro.png) |
-
-| Mi perfil | Cambiar mi PIN |
-|---|---|
-| ![Mi perfil](screenshots/17-mi-perfil.png) | ![Cambiar mi PIN](screenshots/18-cambiar-pin.png) |
+| ![Metas y logros](screenshots/09-metas.png) | ![Tareas y tarifas](screenshots/10-tareas.png) | ![Familia](screenshots/11-familia.png) | ![Ajustes](screenshots/12-ajustes.png) |
+| ![Hoy en modo oscuro](screenshots/13-hoy-oscuro.png) | ![Mes en modo oscuro](screenshots/14-mes-oscuro.png) | ![Mi perfil](screenshots/17-mi-perfil.png) | ![Cambiar mi PIN](screenshots/18-cambiar-pin.png) |
 
 **En el ordenador** (barra lateral y pantalla ancha):
 
-![Hoy en escritorio](screenshots/15-escritorio-hoy.png)
-![Mes en escritorio](screenshots/16-escritorio-mes.png)
+| Hoy en escritorio | Mes en escritorio |
+|---|---|
+| ![Hoy en escritorio](screenshots/15-escritorio-hoy.png) | ![Mes en escritorio](screenshots/16-escritorio-mes.png) |
 
 ## Instalación en el NAS (UGREEN DXP4800 Plus)
 
@@ -68,8 +63,9 @@ Resumen:
 
 1. Este repositorio ya está en GitHub. La acción incluida construye la imagen Docker y la publica en `ghcr.io/cibervanon/appcasa:latest`; el paquete es **público**, así que el NAS lo descarga sin iniciar sesión.
 2. Descarga [`docker-compose.ghcr.yml`](docker-compose.ghcr.yml), renómbralo a `docker-compose.yml`, súbelo a la carpeta `docker/appcasa` del NAS y en **Docker → Proyecto → Crear** pulsa **Desplegar**. No hay que editar nada.
-3. Abre `http://IP-DEL-NAS:8080` y crea la familia: nombre, los dos administradores (papá y mamá) y listo. Después añade las cuentas de los hijos.
-4. Opcional pero recomendado: activa **HTTPS con Tailscale** para instalar la app en los móviles con modo sin conexión y notificaciones.
+3. Abre `http://IP-DEL-NAS:8080` y crea la familia: nombre, los dos administradores (papá y mamá) y listo. La instalación empieza **vacía** (solo trae las tres tareas de serie). Después añade las cuentas de los hijos.
+4. Las actualizaciones son automáticas: cada noche Watchtower comprueba si hay una imagen nueva y actualiza el contenedor sin tocar los datos.
+5. Opcional pero recomendado: activa **HTTPS con Tailscale** para instalar la app en los móviles con modo sin conexión y notificaciones.
 
 ¿Prefieres compilar en el propio NAS sin GitHub? Usa [`docker-compose.yml`](docker-compose.yml):
 
@@ -132,6 +128,7 @@ appcasa/
 ├─ screenshots/            Capturas reales de la app
 ├─ scripts/                Generador de iconos y de capturas
 ├─ Dockerfile              Imagen única (web + servidor) para el NAS
+├─ docker-entrypoint.sh    Ajusta los permisos de la carpeta de datos al arrancar
 ├─ docker-compose.yml      Proyecto Docker que compila en el NAS
 ├─ docker-compose.ghcr.yml Proyecto Docker con la imagen publicada en GitHub
 ├─ docker-compose.tailscale.yml  Variante opcional con HTTPS de Tailscale
@@ -146,13 +143,13 @@ npm --prefix web run build                # comprobación de tipos + compilació
 BASE_URL=http://127.0.0.1:8090 npm run screenshots   # capturas y comprobación visual sin errores
 ```
 
-Comprobado antes de publicar la versión 1.1.0:
+Comprobado antes de publicar la versión 1.1.1:
 
 - **5 pruebas de integración del servidor:** configuración inicial y permisos; tarifas con cierre y reapertura de mes; pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría; y dos pruebas de **familia numerosa** (5–6 hijos y 3 administradores): permisos, cambio de PIN y de perfil, cuentas pausadas y eliminadas, límite de intentos, 12 marcas simultáneas, tope de 20 por día, totales y saldos de 6 hijos.
 - **Interfaz en Chrome real (25 comprobaciones):** hijos que cambian personaje y color, «Sorpréndeme», cambio de PIN con errores y acierto, entrada con el PIN nuevo, administradora que cambia su personaje y el PIN de una hija (y cierra su sesión), padre que marca por un hijo, páginas de administración bloqueadas a los hijos, login por PIN, marcar y deshacer, persistencia, service worker, «Buscar actualizaciones» → «Actualizar ahora», modo sin conexión, edición de día y capturas sin errores de navegador.
 - Sin errores de página en la app.
 
-> La imagen Docker está preparada para el DXP4800 Plus (amd64) y el Dockerfile es multi-etapa estándar, pero **no se ha podido construir ni arrancar dentro de un Docker real en el equipo de desarrollo**. Si al desplegar en el NAS algo falla, los registros del proyecto en la app Docker muestran la causa.
+> La imagen Docker se construye en GitHub Actions en cada cambio (amd64) y está preparada para el DXP4800 Plus. **No se ha podido arrancar dentro de un Docker real en el equipo de desarrollo**: si al desplegar en el NAS algo falla, los registros del proyecto en la app Docker muestran la causa.
 
 ## Ideas para el futuro
 

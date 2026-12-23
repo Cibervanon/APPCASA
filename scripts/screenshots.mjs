@@ -28,7 +28,7 @@ if (!executablePath) {
 
 const browser = await chromium.launch({ executablePath, headless: true });
 const mobile = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'es-ES', timezoneId: 'Europe/Madrid' };
-const desktop = { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, locale: 'es-ES', timezoneId: 'Europe/Madrid' };
+const desktop = { viewport: { width: 1280, height: 860 }, deviceScaleFactor: 1, locale: 'es-ES', timezoneId: 'Europe/Madrid' };
 
 async function apiLogin(context, userId, secret) {
   const res = await context.request.post(`${BASE}/api/auth/login`, { data: { userId, secret } });
@@ -39,13 +39,6 @@ async function shot(page, name, opts = {}) {
   await page.waitForTimeout(450);
   await page.screenshot({ path: path.join(outDir, name), fullPage: !!opts.fullPage });
   console.log('Captura:', name);
-}
-
-// Captura de página completa sin la barra inferior fija (evita que salga en mitad de la imagen).
-async function shotFull(page, name) {
-  const tag = await page.addStyleTag({ content: '.tabbar{display:none!important} .main{padding-bottom:28px!important}' });
-  await shot(page, name, { fullPage: true });
-  await tag.evaluate((el) => el.remove());
 }
 
 const errors = [];
@@ -90,11 +83,11 @@ function watch(page, label) {
 
   await page.goto(`${BASE}/mes`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.summary-card');
-  await shotFull(page, '04-mes-resumen.png');
+  await shot(page, '04-mes-resumen.png');
 
   await page.getByRole('tab', { name: 'Día a día' }).click();
   await page.waitForSelector('.day-list');
-  await shotFull(page, '05-mes-dia-a-dia.png');
+  await shot(page, '05-mes-dia-a-dia.png');
 
   await page.getByRole('tab', { name: 'Comparar' }).click();
   await page.waitForSelector('.compare-card');
@@ -109,11 +102,11 @@ function watch(page, label) {
 
   await page.goto(`${BASE}/dinero`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.money-card');
-  await shotFull(page, '08-dinero.png');
+  await shot(page, '08-dinero.png');
 
   await page.goto(`${BASE}/metas`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.goal-card');
-  await shotFull(page, '09-metas.png');
+  await shot(page, '09-metas.png');
 
   await page.goto(`${BASE}/tareas`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.task-admin-row');
@@ -125,7 +118,7 @@ function watch(page, label) {
 
   await page.goto(`${BASE}/ajustes`, { waitUntil: 'networkidle' });
   await page.waitForSelector('.profile-card');
-  await shotFull(page, '12-ajustes.png');
+  await shot(page, '12-ajustes.png');
   await ctx.close();
 }
 

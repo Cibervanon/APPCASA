@@ -18,6 +18,9 @@ RUN npm ci --omit=dev
 
 # ---- 3. Imagen final ----
 FROM node:24-alpine
+# su-exec permite arrancar como root solo para ajustar los permisos de /data y luego
+# ejecutar el servidor con el usuario sin privilegios "node".
+RUN apk add --no-cache su-exec
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080 \
@@ -31,10 +34,16 @@ COPY server/package.json ./server/package.json
 COPY server/src ./server/src
 COPY server/scripts ./server/scripts
 COPY --from=web /app/web/dist ./web/dist
-RUN mkdir -p /data && chown -R node:node /data /app
-USER node
+COPY docker-entrypoint.sh /usr/local/bin/appcasa-entrypoint
+RUN chmod +x /usr/local/bin/appcasa-entrypoint \
+ && mkdir -p /data \
+ && chown -R node:node /data /app
+# El contenedor arranca como root solo para ejecutar el entrypoint: este ajusta el
+# propietario de /data (la carpeta del NAS puede pertenecer a otro usuario) y baja
+# a "node" antes de lanzar el servidor. Si no se puede cambiar el propietario, sigue como root.
 VOLUME ["/data"]
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/api/health || exit 1
+ENTRYPOINT ["appcasa-entrypoint"]
 CMD ["node", "server/src/index.js"]

@@ -139,7 +139,13 @@ function migrate(db) {
 
 export function openDb(dataDir) {
   fs.mkdirSync(dataDir, { recursive: true });
-  const db = new DatabaseSync(path.join(dataDir, 'casa.db'));
+  const file = path.join(dataDir, 'casa.db');
+  let db;
+  try {
+    db = new DatabaseSync(file);
+  } catch (err) {
+    throw new Error(`No se puede abrir la base de datos en ${file}. Comprueba que la carpeta de datos existe y tiene permisos de escritura. (${err.message})`);
+  }
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA busy_timeout = 5000;');

@@ -196,13 +196,14 @@ DATA_DIR=data-demo PORT=8090 HOST=127.0.0.1 npm start     # en otra terminal
 BASE_URL=http://127.0.0.1:8090 npm run screenshots
 ```
 
-Genera 18 PNG en `screenshots/` (incluye «Mi perfil» y «Cambiar mi PIN») (móvil 390×844 a 2x y escritorio 1280×860 a 2x, temas claro y oscuro). Requiere Chrome instalado y `playwright-core` (dependencia de desarrollo de la raíz).
+Genera 18 PNG en `screenshots/` (incluye «Mi perfil» y «Cambiar mi PIN»): móvil a tamaño de pantalla 390×844 a 2x (todas 780×1688, sin capturas de página completa de distinta altura) y escritorio 1280×860 a 1x, en temas claro y oscuro. Requiere Chrome instalado y `playwright-core` (dependencia de desarrollo de la raíz).
 
 ## Docker
 
-- `Dockerfile`: etapa `web` (npm ci + build) → etapa `server-deps` (npm ci --omit=dev) → imagen final `node:24-alpine` con usuario `node`, `HOST=0.0.0.0`, volumen `/data` y healthcheck contra `/api/health`.
+- `Dockerfile`: etapa `web` (npm ci + build) → etapa `server-deps` (npm ci --omit=dev) → imagen final `node:24-alpine` con `HOST=0.0.0.0`, volumen `/data` y healthcheck contra `/api/health`.
+- `docker-entrypoint.sh`: el contenedor arranca como root solo para crear `/data`, cambiar su propietario a `node` (la carpeta del NAS suele ser de otro usuario) y comprobar que se puede escribir; después baja a `node` con `su-exec` y lanza el servidor. Si no se puede cambiar el propietario (por ejemplo, en un recurso de red), arranca como root. Así se evita `Error: unable to open database file`.
 - `.github/workflows/docker-publish.yml`: en cada push a `main` o etiqueta `v*` construye para `linux/amd64` y publica `ghcr.io/<usuario>/<repo>:latest` y `:<sha>`, con `BUILD_ID=<sha>`.
-- `docker-compose.yml` construye en local; `docker-compose.ghcr.yml` usa la imagen publicada; `docker-compose.tailscale.yml` añade HTTPS con Tailscale.
+- `docker-compose.yml` construye en local; `docker-compose.ghcr.yml` usa la imagen publicada; `docker-compose.tailscale.yml` añade HTTPS con Tailscale. Los dos últimos incluyen Watchtower (actualización nocturna a las 04:00 solo del contenedor `appcasa`) y `pull_policy: always`.
 
 ## Convenciones y decisiones
 

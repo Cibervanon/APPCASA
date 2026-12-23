@@ -22,18 +22,28 @@
 #     }
 #   }
 # }
+#
+# Actualizaciones: Watchtower revisa cada noche a las 04:00 si hay una imagen nueva de
+# AppCasa y recrea solo el contenedor "appcasa". Tailscale no se toca.
 services:
   appcasa:
     image: ghcr.io/cibervanon/appcasa:latest
+    pull_policy: always
     container_name: appcasa
     restart: unless-stopped
     ports:
       - "${APP_PORT:-8080}:8080"
     environment:
-      TZ: Europe/Madrid
-      APP_TZ: Europe/Madrid
+      TZ: ${TZ:-Europe/Madrid}
+      APP_TZ: ${TZ:-Europe/Madrid}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:familia@appcasa.local}
+      COOKIE_SECURE: ${COOKIE_SECURE:-}
     volumes:
       - ./data:/data
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
 
   tailscale:
     image: tailscale/tailscale:latest
@@ -51,3 +61,16 @@ services:
       - /dev/net/tun:/dev/net/tun
     cap_add:
       - NET_ADMIN
+
+  watchtower:
+    image: nickfedor/watchtower:latest
+    container_name: appcasa-watchtower
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+      WATCHTOWER_LABEL_ENABLE: "true"
+      WATCHTOWER_SCHEDULE: "0 0 4 * * *"
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_ROLLING_RESTART: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
