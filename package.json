@@ -1,0 +1,22 @@
+{
+  "name": "appcasa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App privada para repartir tareas y propinas en familia. Se instala en el movil y se aloja en tu NAS.",
+  "type": "module",
+  "scripts": {
+    "setup": "npm --prefix server install && npm --prefix web install",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm --prefix web run build",
+    "start": "node server/src/index.js",
+    "test": "node --test server/test/*.test.js",
+    "icons": "node scripts/generate-icons.mjs",
+    "demo": "node server/scripts/seed-demo.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "sharp": "^0.35.6"
+  }
+}

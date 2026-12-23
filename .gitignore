@@ -1,0 +1,17 @@
+node_modules/
+web/dist/
+data/
+data-demo/
+.env
+.env.*
+!.env.example
+*.log
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+Thumbs.db
+.tmp/
+
+.cloud-attachments/
+.freebuff/
