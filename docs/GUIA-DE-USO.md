@@ -11,6 +11,8 @@ Una guía sencilla para el día a día. Para instalar la app en el NAS, mira [IN
 
 La sesión se recuerda en ese dispositivo durante 90 días mientras lo uses. Para cambiar de persona, pulsa el icono de salir (en el ordenador está abajo a la izquierda; en el móvil, en **Ajustes**).
 
+Si eres hijo/a, puedes cambiar tu PIN tú mismo en **Ajustes → Cambiar mi PIN**. Un padre o una madre también puede cambiártelo desde **Familia**.
+
 La primera vez que se abre la app (NAS recién instalado) aparece el **asistente**: nombre de la familia y las dos cuentas de administrador.
 
 ## 2. Pantalla «Hoy»: marcar tareas
@@ -107,6 +109,7 @@ Las tareas iniciales son **Lavadora 4 €**, **Lavavajillas 3 €** y **Limpieza
 
 - **Hijos e hijas:** crea una cuenta por hijo con nombre, avatar y **PIN de 4 números**. Puedes editar su nombre, avatar, PIN, activar o pausar la cuenta y eliminarla.
   - Una cuenta **pausada** no puede entrar; su historial se conserva.
+  - Al cambiar el **PIN** de un hijo desde aquí se cierran sus sesiones abiertas: tendrá que entrar de nuevo con el PIN nuevo.
   - Solo se puede **eliminar** una cuenta que no tenga historial (ni tareas, ni pagos, ni metas). Si ya tiene historial, la app te pedirá que la pauses: no podrá entrar y se conserva todo.
 - **Administradores:** las dos cuentas de padre y madre. Puedes cambiar nombre, avatar y contraseña (mínimo 8 caracteres), y crear otra cuenta de administrador si lo necesitas.
 - No puedes eliminarte a ti mismo ni quedarte sin poder administrar: siempre debe quedar al menos un administrador activo.
@@ -117,15 +120,19 @@ Cada persona puede cambiar lo suyo; los padres ven además las secciones de admi
 
 **Para todos:**
 
-- **Perfil:** cambia tu contraseña (padres) o tu PIN (hijos) y el avatar. Cierra la sesión en este dispositivo.
+- **Mi perfil:** toca la tarjeta con tu nombre (o **Editar**) para elegir tu **personaje** entre 48 avatares (caras, animales, héroes y aficiones), escribir otro emoji si lo prefieres y elegir tu **color**. El botón **Sorpréndeme** elige un personaje y un color al azar. El cambio se ve al momento en la app y en la pantalla de entrar.
 - **Apariencia:** tema **Automático**, **Claro** u **Oscuro**.
 - **App → Instalar en el móvil:** botón de instalación (o instrucciones si el móvil necesita hacerlo a mano). La app recuerda si ya está instalada.
 - **App → Buscar actualizaciones:** consulta si el NAS tiene una versión nueva publicada. Si la hay, aparece **Actualizar ahora**: se recargan los archivos nuevos sin reinstalar nada. Si no hay cambios, dice «Estás al día» y muestra la versión.
 
-**Solo hijos → Notificaciones:**
+**Solo hijos → Notificaciones y Cuenta:**
+
+- **Cambiar mi PIN:** pide el PIN actual, el nuevo y su repetición. Al cambiarlo se cierran las sesiones abiertas en otros dispositivos; en este sigues dentro.
 
 - **Avisarme si no marco tareas:** activa un recordatorio push a la hora que fijen los padres si ese día no se ha marcado ninguna tarea. No se envía en vacaciones.
 - Requiere HTTPS (Tailscale) y la app instalada. Botón **Probar** para comprobar que llegan.
+
+**Cuenta (todos):** los administradores tienen **Cambiar mi contraseña** (mínimo 8 caracteres) y todos tienen **Cerrar sesión**.
 
 **Solo administradores:**
 
@@ -150,6 +157,6 @@ Cada persona puede cambiar lo suyo; los padres ven además las secciones de admi
 
 **¿Qué pasa si dos personas marcan a la vez?** Cada marca se envía por separado y se suma; no se pierde ninguna. Si un móvil estaba sin conexión, enviará lo pendiente al volver.
 
-**¿Olvidé mi contraseña o PIN?** Lo restablece un administrador desde **Familia** (o desde el NAS con `reset-password.mjs`, ver [INSTALACION-NAS.md](INSTALACION-NAS.md#10-problemas-frecuentes)).
+**¿Olvidé mi contraseña o PIN?** Si eres hijo/a puedes cambiar tu PIN en **Ajustes → Cambiar mi PIN** (pide el actual). Si no lo recuerdas, un administrador puede ponerte uno nuevo desde **Familia**, o se puede restablecer desde el NAS con `reset-password.mjs` (ver [INSTALACION-NAS.md](INSTALACION-NAS.md#parte-9--problemas-frecuentes)).
 
 **¿Cómo imprimo el resumen del mes?** En **Mes → Resumen**, botón **Imprimir / PDF**; o en **Ajustes → Exportar → PDF**. El navegador abre la vista de impresión; elige «Guardar como PDF» o tu impresora.

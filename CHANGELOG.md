@@ -1,5 +1,23 @@
 # Historial de cambios
 
+## 1.1.0 — 23 de diciembre de 2026
+
+### Añadido
+
+- **Mi perfil:** cada persona elige su **personaje** (48 avatares: caras, animales, héroes y aficiones), puede escribir otro emoji y elige su **color**. Botón «Sorpréndeme» para elegir al azar. Se actualiza al momento en la app y en la pantalla de entrada.
+- **Cambiar mi PIN:** los hijos pueden cambiar su PIN desde Ajustes pidiendo el actual; se cierran las demás sesiones abiertas. Los administradores siguen cambiando su contraseña.
+- **Familia:** más personajes disponibles para asignar y cierre de las sesiones del hijo cuando un administrador le cambia el PIN.
+- **Pruebas:** nueva batería de familia numerosa (5–6 hijos y 3 administradores) con permisos, límites, concurrencia y totales; prueba de interfaz con 25 comprobaciones sobre personajes, PIN y roles.
+- **Guía del NAS ampliada** paso a paso, con la imagen `ghcr.io/cibervanon/appcasa:latest` ya lista.
+
+### Corregido
+
+- El foco podía saltar al panel al escribir en cualquier hoja modal (nombres, PIN, tareas, notas…). Ahora la hoja solo se enfoca al abrirse y nunca roba el foco a un campo que se está escribiendo.
+
+### Cambiado
+
+- Versión 1.1.0. Los compose de GHCR y Tailscale apuntan directamente a `ghcr.io/cibervanon/appcasa:latest`.
+
 ## 1.0.0 — 23 de diciembre de 2026
 
 Primera versión completa.

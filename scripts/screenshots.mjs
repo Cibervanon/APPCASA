@@ -144,6 +144,26 @@ function watch(page, label) {
   await ctx.close();
 }
 
+// ---------- 4b. Mi perfil y cambio de PIN (Francisco, hijo) ----------
+{
+  const ctx = await browser.newContext(mobile);
+  await apiLogin(ctx, 3, '1234');
+  const page = await ctx.newPage();
+  watch(page, 'perfil');
+  await page.goto(`${BASE}/ajustes`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.profile-card');
+  await page.getByRole('button', { name: 'Editar mi perfil' }).click();
+  await page.waitForSelector('#profile-form');
+  await shot(page, '17-mi-perfil.png');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#profile-form', { state: 'detached' });
+  await page.getByRole('button', { name: /Cambiar mi PIN/ }).click();
+  await page.waitForSelector('.field-pin');
+  await page.locator('.field-pin').nth(0).fill('1234');
+  await shot(page, '18-cambiar-pin.png');
+  await ctx.close();
+}
+
 // ---------- 5. Escritorio ----------
 {
   const ctx = await browser.newContext(desktop);

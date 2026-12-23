@@ -54,6 +54,7 @@ web/
     pwa.ts                Registro del Service Worker y actualizaciones
     pages/                Setup, Login, Home, Month, Money, Goals, Tasks, Family, Settings, Print
     components/           ui.tsx (hojas, diálogos, interruptores…) e icons.tsx
+    avatars.ts            Personajes (avatares) compartidos por «Mi perfil» y «Familia»
     styles.css            Diseño tipo Apple (variables, móvil primero, escritorio, impresión)
 scripts/
   generate-icons.mjs      Genera los PNG de los iconos a partir del SVG
@@ -134,7 +135,9 @@ Todas las rutas van bajo `/api`. Las que modifican datos exigen cuerpo JSON y qu
 
 **Sesión iniciada**
 
-- `GET /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/password`
+- `GET /api/auth/me`, `POST /api/auth/logout`, `POST /api/auth/password` (admin)
+- `PATCH /api/auth/profile` — cambia el propio personaje (`avatar`) y `color`; ignora rol o nombre
+- `POST /api/auth/pin` — (hijo) cambia su PIN pidiendo el actual; cierra las demás sesiones
 - `GET /api/home` — resumen del día (tareas, marcas de hoy, racha, importe).
 - `POST /api/entries/increment` — `{ taskId, date, delta: ±1, opId }`; idempotente.
 - `PUT /api/entries/day` — (admin) edita cantidades de un hijo en un día.
@@ -176,6 +179,11 @@ npm test
 2. **Tarifas, cierre de mes, pagos, ajustes, metas y exportación:** cambio de tarifa con y sin aplicación al mes abierto, foto fija del mes cerrado, reapertura, pagos, ajustes, metas, logros, CSV, historial anual y borrado de pagos.
 3. **Modo vacaciones, ajustes y versión:** validación de fechas, clave push, copia manual, auditoría, tarea eliminada que conserva el historial y cuenta desactivada que ya no puede entrar.
 
+`server/test/many-users.test.js` añade dos pruebas de **familia numerosa**:
+
+4. **Permisos, PIN, perfil, cuentas y límites:** 5 hijos y 3 administradores; cada hijo entra con su PIN y solo marca lo suyo; los hijos no pueden administrar; metas propias frente a las del hermano; cambio de PIN propio (errores, sesiones cerradas, PIN viejo rechazado); cambio de perfil; cuentas pausadas, reactivadas y eliminadas; 12 marcas simultáneas; tope de 20; límite de 8 intentos (también al probar el PIN actual); auditoría.
+5. **Totales y saldos de 6 hijos:** marcas variadas, pagos, ajustes, metas, logros, cierre con foto fija, reapertura y cambio de tarifa sin aplicar al pasado.
+
 Además se hicieron comprobaciones manuales con Chrome real (Playwright, no incluidas en el repo): instalación de la PWA, modo sin conexión con cola, actualización de versión y capturas. El script de capturas `scripts/screenshots.mjs` también falla si el navegador registra errores durante el recorrido.
 
 ## Capturas
@@ -188,7 +196,7 @@ DATA_DIR=data-demo PORT=8090 HOST=127.0.0.1 npm start     # en otra terminal
 BASE_URL=http://127.0.0.1:8090 npm run screenshots
 ```
 
-Genera 16 PNG en `screenshots/` (móvil 390×844 a 2x y escritorio 1280×860 a 2x, temas claro y oscuro). Requiere Chrome instalado y `playwright-core` (dependencia de desarrollo de la raíz).
+Genera 18 PNG en `screenshots/` (incluye «Mi perfil» y «Cambiar mi PIN») (móvil 390×844 a 2x y escritorio 1280×860 a 2x, temas claro y oscuro). Requiere Chrome instalado y `playwright-core` (dependencia de desarrollo de la raíz).
 
 ## Docker
 

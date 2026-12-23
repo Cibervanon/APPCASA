@@ -24,7 +24,7 @@
 # }
 services:
   appcasa:
-    image: ghcr.io/USUARIO/appcasa:latest
+    image: ghcr.io/cibervanon/appcasa:latest
     container_name: appcasa
     restart: unless-stopped
     ports:

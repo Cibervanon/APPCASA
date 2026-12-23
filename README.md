@@ -28,6 +28,7 @@ Tareas de serie (se pueden cambiar): 🧺 **Lavadora 4 €** · 🍽️ **Lavava
 |---|---|---|
 | Pantalla «Hoy» con botones grandes | Editar cualquier día, cantidad y nota | Instalable en el móvil (PWA) |
 | Ver lo que gana cada hermano | Tarifas editables, con aviso al aplicar al mes abierto | Botón «Buscar actualizaciones» y aviso de versión nueva |
+| **Mi perfil:** personaje, color y cambio de PIN | Cambiar el PIN de un hijo desde Familia | Personajes, temas claro y oscuro |
 | Metas de ahorro con barra de progreso | Pagos, bonificaciones y descuentos | Funciona por HTTPS y en red local |
 | Rachas y 12 logros | Cierre de mes con foto fija del resumen | Copia de seguridad automática cada noche |
 | Recordatorio si no marcan tareas | Exportar a CSV (Excel) y PDF para imprimir | Registro de actividad de todo lo que cambia |
@@ -50,6 +51,10 @@ Todas las capturas están hechas con la app real (`scripts/screenshots.mjs`) sob
 |---|---|---|---|
 | ![Tareas](screenshots/10-tareas.png) | ![Familia](screenshots/11-familia.png) | ![Ajustes](screenshots/12-ajustes.png) | ![Mes oscuro](screenshots/14-mes-oscuro.png) |
 
+| Mi perfil | Cambiar mi PIN |
+|---|---|
+| ![Mi perfil](screenshots/17-mi-perfil.png) | ![Cambiar mi PIN](screenshots/18-cambiar-pin.png) |
+
 **En el ordenador** (barra lateral y pantalla ancha):
 
 ![Hoy en escritorio](screenshots/15-escritorio-hoy.png)
@@ -61,8 +66,8 @@ Guía paso a paso, con HTTPS, instalación en el móvil, copias y solución de p
 
 Resumen:
 
-1. Sube este repositorio a GitHub. La acción incluida construye la imagen Docker y la publica en `ghcr.io`.
-2. En el NAS: **Docker → Proyecto → Crear**, pega [`docker-compose.ghcr.yml`](docker-compose.ghcr.yml) (cambiando `USUARIO` por tu usuario de GitHub) y pulsa **Desplegar**.
+1. Este repositorio ya está en GitHub. La acción incluida construye la imagen Docker y la publica en `ghcr.io/cibervanon/appcasa:latest` (haz el paquete **público** una sola vez en GitHub → Packages → Package settings).
+2. Descarga [`docker-compose.ghcr.yml`](docker-compose.ghcr.yml), renómbralo a `docker-compose.yml`, súbelo a la carpeta `docker/appcasa` del NAS y en **Docker → Proyecto → Crear** pulsa **Desplegar**. No hay que editar nada.
 3. Abre `http://IP-DEL-NAS:8080` y crea la familia: nombre, los dos administradores (papá y mamá) y listo. Después añade las cuentas de los hijos.
 4. Opcional pero recomendado: activa **HTTPS con Tailscale** para instalar la app en los móviles con modo sin conexión y notificaciones.
 
@@ -141,11 +146,11 @@ npm --prefix web run build                # comprobación de tipos + compilació
 BASE_URL=http://127.0.0.1:8090 npm run screenshots   # capturas y comprobación visual sin errores
 ```
 
-Comprobado antes de publicar la versión 1.0.0:
+Comprobado antes de publicar la versión 1.1.0:
 
-- 3 pruebas de integración del servidor: configuración inicial y permisos, tarifas con cierre y reapertura de mes, pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría.
-- Navegador real (Chrome): login con PIN, marcar y deshacer, persistencia, service worker activo, «Buscar actualizaciones» → «Actualizar ahora» con recarga de archivos nuevos, modo sin conexión con envío posterior, edición de un día como administrador y capturas en móvil, escritorio y modo oscuro.
-- Sin errores de consola en la app.
+- **5 pruebas de integración del servidor:** configuración inicial y permisos; tarifas con cierre y reapertura de mes; pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría; y dos pruebas de **familia numerosa** (5–6 hijos y 3 administradores): permisos, cambio de PIN y de perfil, cuentas pausadas y eliminadas, límite de intentos, 12 marcas simultáneas, tope de 20 por día, totales y saldos de 6 hijos.
+- **Interfaz en Chrome real (25 comprobaciones):** hijos que cambian personaje y color, «Sorpréndeme», cambio de PIN con errores y acierto, entrada con el PIN nuevo, administradora que cambia su personaje y el PIN de una hija (y cierra su sesión), padre que marca por un hijo, páginas de administración bloqueadas a los hijos, login por PIN, marcar y deshacer, persistencia, service worker, «Buscar actualizaciones» → «Actualizar ahora», modo sin conexión, edición de día y capturas sin errores de navegador.
+- Sin errores de página en la app.
 
 > La imagen Docker está preparada para el DXP4800 Plus (amd64) y el Dockerfile es multi-etapa estándar, pero **no se ha podido construir ni arrancar dentro de un Docker real en el equipo de desarrollo**. Si al desplegar en el NAS algo falla, los registros del proyecto en la app Docker muestran la causa.
 
