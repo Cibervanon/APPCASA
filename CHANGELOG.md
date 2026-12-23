@@ -1,5 +1,17 @@
 # Historial de cambios
 
+## Widget Android 1.0.0 — 23 de diciembre de 2026
+
+### Añadido
+
+- **App Android aparte para el widget de Nothing OS / Android** (`android/`), publicada como APK en GitHub Releases (`widget-v1.0.0`).
+- Widget **pequeño** (2 × 2) y **grande** (4 × 2 o más) que se adapta al tamaño al estirarlo; tema oscuro con acento rojo.
+- Contenido según la cuenta: **padre/madre** ve el resumen de toda la familia y cada hijo/a; **hijo/a** ve lo ganado hoy, su mes, lo pendiente y sus tareas de hoy con ×veces y euros.
+- Pantalla de conexión con el NAS: dirección, lista de cuentas, contraseña o PIN, sesión guardada 90 días, botón ↻ para actualizar y ⚙ para cambiar de cuenta en el widget grande. Tocar el widget abre AppCasa.
+- Caché del último resumen para mostrar el widget sin conexión y aviso de sesión caducada.
+- Flujo `.github/workflows/android-widget.yml`: compila el APK en cada push a `main` y lo publica en GitHub Releases con etiquetas `widget-v*`.
+- Guía [docs/ANDROID-WIDGET.md](docs/ANDROID-WIDGET.md).
+
 ## 1.1.1 — 23 de diciembre de 2026
 
 ### Corregido

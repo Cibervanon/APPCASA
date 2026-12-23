@@ -160,3 +160,18 @@ Cada persona puede cambiar lo suyo; los padres ven además las secciones de admi
 **¿Olvidé mi contraseña o PIN?** Si eres hijo/a puedes cambiar tu PIN en **Ajustes → Cambiar mi PIN** (pide el actual). Si no lo recuerdas, un administrador puede ponerte uno nuevo desde **Familia**, o se puede restablecer desde el NAS con `reset-password.mjs` (ver [INSTALACION-NAS.md](INSTALACION-NAS.md#parte-9--problemas-frecuentes)).
 
 **¿Cómo imprimo el resumen del mes?** En **Mes → Resumen**, botón **Imprimir / PDF**; o en **Ajustes → Exportar → PDF**. El navegador abre la vista de impresión; elige «Guardar como PDF» o tu impresora.
+
+## 10. Widget en Android y Nothing OS
+
+AppCasa tiene un widget opcional para la pantalla de inicio. Se instala con un APK aparte desde [GitHub Releases](https://github.com/Cibervanon/APPCASA/releases/latest); la PWA sigue funcionando igual y las dos usan los mismos datos del NAS.
+
+1. Instala el APK y abre **AppCasa Widget**.
+2. Escribe la dirección de tu NAS (`http://IP-DEL-NAS:8080` o tu dirección de Tailscale), pulsa **Ver cuentas** y entra con tu contraseña o PIN.
+3. Mantén pulsado en la pantalla de inicio → **Widgets** → **AppCasa**.
+4. Estíralo para hacerlo **pequeño** o **grande**.
+
+- **Hijos:** ven lo ganado hoy, su mes, las tareas de hoy y lo pendiente.
+- **Padres/madre:** ven el total de la familia y a cada hijo con lo de hoy y lo del mes.
+- En el widget grande, **↻** actualiza y **⚙** cambia de cuenta. Tocar el widget abre AppCasa.
+
+Más detalles: [ANDROID-WIDGET.md](ANDROID-WIDGET.md).

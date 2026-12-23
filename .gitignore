@@ -12,6 +12,10 @@ data-demo/
 .DS_Store
 Thumbs.db
 .tmp/
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
 
 .cloud-attachments/
 .freebuff/

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0B0B0B</color>
+    <color name="icon_bg">#0E0E0E</color>
+    <color name="text">#FFFFFF</color>
+    <color name="muted">#9A9A9A</color>
+    <color name="accent">#E02128</color>
+    <color name="field_bg">#1A1A1A</color>
+    <color name="widget_bg">#0E0E0E</color>
+    <color name="widget_stroke">#2B2B2B</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_muted">#9A9A9A</color>
+    <color name="widget_divider">#262626</color>
+</resources>

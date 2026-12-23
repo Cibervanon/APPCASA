@@ -195,6 +195,10 @@ También puedes entrar desde el ordenador en `https://appcasa.tu-red.ts.net`: en
 
 **Primer uso en cada móvil:** abre la app, elige tu nombre y entra con tu PIN o contraseña. Si eres hijo/a, en **Ajustes** puedes activar **«Avisarme si no marco tareas»** y probar la notificación.
 
+### Widget para Android y Nothing OS (opcional)
+
+Si quieres un widget en la pantalla de inicio, descarga el APK desde **[GitHub Releases](https://github.com/Cibervanon/APPCASA/releases/latest)**, instálalo en el móvil y conéctalo a la misma dirección del NAS. Funciona junto con la PWA y no cambia nada del NAS. Guía: [ANDROID-WIDGET.md](ANDROID-WIDGET.md).
+
 ---
 
 ## Parte 7 — Actualizar AppCasa

@@ -59,6 +59,9 @@ web/
 scripts/
   generate-icons.mjs      Genera los PNG de los iconos a partir del SVG
   screenshots.mjs         Datos demo → capturas reales con Chrome
+android/                  App Android del widget (Java + Gradle, sin dependencias externas)
+  app/src/main/           Manifiesto, ConfigActivity, WidgetProvider, WidgetRenderer, recursos
+  gradlew                 Gradle 8.14.3 (wrapper)
 ```
 
 ## Puesta en marcha para desarrollar
@@ -204,6 +207,16 @@ Genera 18 PNG en `screenshots/` (incluye «Mi perfil» y «Cambiar mi PIN»): m�
 - `docker-entrypoint.sh`: el contenedor arranca como root solo para crear `/data`, cambiar su propietario a `node` (la carpeta del NAS suele ser de otro usuario) y comprobar que se puede escribir; después baja a `node` con `su-exec` y lanza el servidor. Si no se puede cambiar el propietario (por ejemplo, en un recurso de red), arranca como root. Así se evita `Error: unable to open database file`.
 - `.github/workflows/docker-publish.yml`: en cada push a `main` o etiqueta `v*` construye para `linux/amd64` y publica `ghcr.io/<usuario>/<repo>:latest` y `:<sha>`, con `BUILD_ID=<sha>`.
 - `docker-compose.yml` construye en local; `docker-compose.ghcr.yml` usa la imagen publicada; `docker-compose.tailscale.yml` añade HTTPS con Tailscale. Los dos últimos incluyen Watchtower (actualización nocturna a las 04:00 solo del contenedor `appcasa`) y `pull_policy: always`.
+- `.github/workflows/android-widget.yml` construye el APK del widget Android y lo publica en Releases con etiquetas `widget-v*`.
+
+## App Android del widget
+
+- Proyecto Gradle independiente en `android/` con Java 17, `compileSdk 35`, `minSdk 26` y `targetSdk 34`. Usa solo la API de Android (`RemoteViews`, `HttpURLConnection`, `org.json`), sin AndroidX ni librerías externas.
+- `ConfigActivity` pide la dirección del NAS, lista las cuentas con `GET /api/auth/accounts`, inicia sesión con `POST /api/auth/login`, guarda la cookie `casa_session` y el nombre de la familia (`GET /api/auth/me`) en `SharedPreferences` privadas y lanza una actualización de los widgets.
+- `CasaWidgetProvider` recibe `APPWIDGET_UPDATE`, `APPWIDGET_OPTIONS_CHANGED` y la acción `ACTION_REFRESH`; usa `goAsync()` y un hilo para llamar a `GET /api/home` una sola vez y repintar todos los widgets.
+- `WidgetRenderer` decide el tamaño con las opciones del launcher (vertical: `MIN_WIDTH` y `MAX_HEIGHT`; horizontal: `MAX_WIDTH` y `MIN_HEIGHT`). Si el ancho es 230 dp o más usa el diseño grande; si no, el pequeño. El número de filas visibles se calcula con el alto. Si la cuenta es administradora pinta el resumen de toda la familia; si es hijo/a pinta solo su resumen y sus tareas. Guarda el último JSON como caché para mostrarlo sin conexión.
+- Compilar: `cd android && ./gradlew :app:assembleDebug`. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+- `.github/workflows/android-widget.yml` compila en cada push a `main` y publica el APK en GitHub Releases con las etiquetas `widget-v*` (por ejemplo `widget-v1.0.0`).
 
 ## Convenciones y decisiones
 

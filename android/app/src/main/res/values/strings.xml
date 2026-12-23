@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AppCasa Widget</string>
+    <string name="widget_label">AppCasa</string>
+    <string name="widget_description">Resumen de tareas y propinas de tu familia.</string>
+</resources>

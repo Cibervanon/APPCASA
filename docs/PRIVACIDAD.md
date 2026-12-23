@@ -67,3 +67,13 @@ No se guardan: correo electrónico, teléfono, ubicación, contactos, fotos, pub
 ## 7. Trabajar con datos de demostración
 
 `npm run demo` crea la carpeta `data-demo/` con una familia inventada. Esa carpeta está en `.gitignore`: no se sube a GitHub. Si haces capturas o pruebas para el repositorio, usa siempre datos de demostración, nunca datos reales de tu familia.
+
+## 8. App Android del widget
+
+El widget es una app Android opcional que solo muestra datos; no guarda datos de la familia en el móvil más allá del último resumen recibido.
+
+- Guarda en el almacenamiento privado de la app (`SharedPreferences`) la dirección del NAS, la cookie de sesión `casa_session`, el nombre y rol de la cuenta y el último resumen de `/api/home` (para poder mostrarlo sin conexión).
+- No hay copia de seguridad en la nube (`allowBackup=false`); al desinstalar la app se borran esos datos del móvil.
+- Solo se conecta a la dirección del NAS que tú escribes. No usa analítica ni servicios de terceros.
+- Permite HTTP local para funcionar con `http://IP-DEL-NAS:8080` en la Wi-Fi de casa. Para usarlo fuera de casa, usa Tailscale y la dirección HTTPS.
+- El APK se publica en GitHub Releases y está firmado en modo depuración. GitHub solo ve las descargas del archivo, como con cualquier release.
