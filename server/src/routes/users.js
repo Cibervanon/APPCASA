@@ -109,7 +109,10 @@ export function userRoutes(db) {
 
     if (sets.length) {
       values.push(id);
-      db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).run(...values);
+            db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).run(...values);
+
+      // Si un administrador cambia el PIN de un hijo, se cierran todas sus sesiones abiertas.
+      if (changes.includes('PIN nuevo')) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
       if (body.active === false) db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
       if (body.password !== undefined && body.password !== '' && id !== req.user.id) {
         db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);

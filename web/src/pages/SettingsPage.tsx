@@ -5,7 +5,7 @@ import {
   APP_VERSION, BUILD_ID, useAuth, useTheme, useToast, useUpdate, type ThemeMode,
 } from '../state';
 import {
-  Avatar, EmptyState, PageHeader, Segmented, Sheet, Spinner, Toggle,
+  Avatar, ColorPicker, COLORS, EmojiPicker, EmptyState, PageHeader, Segmented, Sheet, Spinner, Toggle,
 } from '../components/ui';
 import { Icon } from '../components/icons';
 import {
@@ -13,10 +13,11 @@ import {
   subscribeToPush, unsubscribeFromPush,
 } from '../pwa';
 import { fmtCents, formatIsoDateTime, monthLabel, todayStr } from '../format';
-import type { AuditRow, SettingsData } from '../types';
+import { AVATARS_PERSONAL } from '../avatars';
+import type { AuditRow, SettingsData, User } from '../types';
 
 export default function SettingsPage() {
-  const { user, settings, refreshSettings, logout } = useAuth();
+  const { user, settings, refreshSettings, refreshAccounts, updateUser, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const { updateReady, applying, checking, status, checkForUpdates, applyUpdate } = useUpdate();
   const { toast } = useToast();
@@ -43,6 +44,19 @@ export default function SettingsPage() {
   const [pwConfirm, setPwConfirm] = useState('');
   const [pwError, setPwError] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
+
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileAvatar, setProfileAvatar] = useState('🙂');
+  const [profileColor, setProfileColor] = useState('#0A84FF');
+  const [profileError, setProfileError] = useState('');
+  const [profileBusy, setProfileBusy] = useState(false);
+
+  const [pinOpen, setPinOpen] = useState(false);
+  const [pinCurrent, setPinCurrent] = useState('');
+  const [pinNext, setPinNext] = useState('');
+  const [pinConfirm, setPinConfirm] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [pinBusy, setPinBusy] = useState(false);
 
   const [auditOpen, setAuditOpen] = useState(false);
   const [auditRows, setAuditRows] = useState<AuditRow[]>([]);
@@ -198,6 +212,65 @@ export default function SettingsPage() {
     }
   }
 
+  function openProfile() {
+    if (!user) return;
+    setProfileError('');
+    setProfileAvatar(user.avatar || '🙂');
+    setProfileColor((user.color || '#0A84FF').toUpperCase());
+    setProfileOpen(true);
+  }
+
+  function randomizeProfile() {
+    const others = AVATARS_PERSONAL.filter((a) => a !== profileAvatar);
+    setProfileAvatar(others[Math.floor(Math.random() * others.length)] || '🙂');
+    const otherColors = COLORS.filter((c) => c !== profileColor);
+    setProfileColor(otherColors[Math.floor(Math.random() * otherColors.length)] || '#0A84FF');
+  }
+
+  async function submitProfile(e: FormEvent) {
+    e.preventDefault();
+    if (!profileAvatar.trim()) { setProfileError('Elige un personaje'); return; }
+    const cleanAvatar = profileAvatar.trim().slice(0, 12);
+    setProfileBusy(true);
+    setProfileError('');
+    try {
+      const res = await api<{ user: User }>('/auth/profile', { method: 'PATCH', body: { avatar: cleanAvatar, color: profileColor } });
+      updateUser(res.user);
+      await refreshAccounts();
+      setProfileOpen(false);
+      toast('Perfil actualizado');
+    } catch (err) {
+      setProfileError(errorMessage(err));
+    } finally {
+      setProfileBusy(false);
+    }
+  }
+
+  function openPin() {
+    setPinError(''); setPinCurrent(''); setPinNext(''); setPinConfirm('');
+    setPinOpen(true);
+  }
+
+  async function submitPin(e: FormEvent) {
+    e.preventDefault();
+    if (!/^\d{4}$/.test(pinCurrent)) { setPinError('Escribe tu PIN actual de 4 números'); return; }
+    if (!/^\d{4}$/.test(pinNext)) { setPinError('El PIN nuevo debe tener exactamente 4 números'); return; }
+    if (pinNext === pinCurrent) { setPinError('El PIN nuevo debe ser distinto del actual'); return; }
+    if (pinNext !== pinConfirm) { setPinError('Los dos PIN nuevos no coinciden'); return; }
+    setPinBusy(true);
+    setPinError('');
+    try {
+      await api('/auth/pin', { method: 'POST', body: { current: pinCurrent, next: pinNext } });
+      setPinOpen(false);
+      setPinCurrent(''); setPinNext(''); setPinConfirm('');
+      toast('PIN actualizado');
+    } catch (err) {
+      setPinError(errorMessage(err));
+    } finally {
+      setPinBusy(false);
+    }
+  }
+
   async function doLogout() {
     await logout();
     navigate('/login', { replace: true });
@@ -218,13 +291,14 @@ export default function SettingsPage() {
     <div className="page">
       <PageHeader eyebrow="Ajustes" title="Configuración" />
 
-      <section className="card profile-card">
+      <button type="button" className="card profile-card profile-btn" onClick={openProfile} aria-label="Editar mi perfil">
         <Avatar name={user.name} color={user.color} avatar={user.avatar} size={58} />
         <div className="profile-main">
           <h2 className="profile-name">{user.name}</h2>
           <p className="profile-role">{user.role === 'admin' ? 'Administrador/a' : 'Hijo/a'}</p>
         </div>
-      </section>
+        <span className="profile-edit">Editar <Icon name="chevronRight" size={16} /></span>
+      </button>
 
       <div className="section-head"><h2 className="section-title">Apariencia</h2></div>
       <div className="card pad-xs">
@@ -446,7 +520,14 @@ export default function SettingsPage() {
         {isAdmin && (
           <button type="button" className="list-row row-btn" onClick={() => { setPwError(''); setPwCurrent(''); setPwNext(''); setPwConfirm(''); setPwOpen(true); }}>
             <span className="row-icon info"><Icon name="lock" size={19} /></span>
-            <div className="row-main"><span className="row-title">Cambiar mi contraseña</span><span className="row-sub">Solo para administradores</span></div>
+            <div className="row-main"><span className="row-title">Cambiar mi contraseña</span><span className="row-sub">Mínimo 8 caracteres</span></div>
+            <Icon name="chevronRight" size={18} className="row-chevron" />
+          </button>
+        )}
+        {user.role === 'child' && (
+          <button type="button" className="list-row row-btn" onClick={openPin}>
+            <span className="row-icon info"><Icon name="lock" size={19} /></span>
+            <div className="row-main"><span className="row-title">Cambiar mi PIN</span><span className="row-sub">4 números · Solo tú y tus padres pueden cambiarlo</span></div>
             <Icon name="chevronRight" size={18} className="row-chevron" />
           </button>
         )}
@@ -492,6 +573,98 @@ export default function SettingsPage() {
           <div className="btn-row">
             <button type="button" className="btn btn-secondary" onClick={() => setPwOpen(false)} disabled={pwBusy}>Cancelar</button>
             <button type="submit" className="btn btn-primary btn-grow" disabled={pwBusy}>{pwBusy ? 'Guardando…' : 'Cambiar contraseña'}</button>
+          </div>
+        </form>
+      </Sheet>
+
+      <Sheet
+        open={profileOpen}
+        onClose={() => { if (!profileBusy) setProfileOpen(false); }}
+        title="Mi perfil"
+        subtitle="Elige tu personaje y tu color. Se ven en la app y en la pantalla de entrada."
+        footer={(
+          <div className="btn-row">
+            <button type="button" className="btn btn-secondary" onClick={() => setProfileOpen(false)} disabled={profileBusy}>Cancelar</button>
+            <button type="submit" form="profile-form" className="btn btn-primary btn-grow" disabled={profileBusy}>
+              {profileBusy ? 'Guardando…' : 'Guardar perfil'}
+            </button>
+          </div>
+        )}
+      >
+        <form id="profile-form" onSubmit={submitProfile} className="form-block">
+          <div className="profile-preview">
+            <Avatar name={user.name} color={profileColor} avatar={profileAvatar} size={76} />
+            <div>
+              <div className="profile-preview-name">{user.name}</div>
+              <div className="muted small">Así te verán en casa y al entrar.</div>
+            </div>
+          </div>
+          <div className="field">
+            <span className="field-label">Personaje</span>
+            <EmojiPicker presets={AVATARS_PERSONAL} value={profileAvatar} onChange={setProfileAvatar} label="Personaje" />
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={randomizeProfile}>
+            <Icon name="sparkles" size={16} /> Sorpréndeme
+          </button>
+          <div className="field">
+            <span className="field-label">Color</span>
+            <ColorPicker value={profileColor} onChange={setProfileColor} />
+          </div>
+          {profileError && <p className="form-error" role="alert">{profileError}</p>}
+        </form>
+      </Sheet>
+
+      <Sheet
+        open={pinOpen}
+        onClose={() => { if (!pinBusy) setPinOpen(false); }}
+        title="Cambiar mi PIN"
+        subtitle="Tu PIN tiene 4 números. Se cerrarán las sesiones abiertas en otros dispositivos."
+      >
+        <form onSubmit={submitPin} className="form-block">
+          <label className="field">
+            <span className="field-label">PIN actual</span>
+            <input
+              className="field-input field-pin"
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={4}
+              value={pinCurrent}
+              onChange={(e) => setPinCurrent(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              autoComplete="current-password"
+              autoFocus
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">PIN nuevo</span>
+            <input
+              className="field-input field-pin"
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={4}
+              value={pinNext}
+              onChange={(e) => setPinNext(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              autoComplete="new-password"
+            />
+          </label>
+          <label className="field">
+            <span className="field-label">Repite el PIN nuevo</span>
+            <input
+              className="field-input field-pin"
+              type="password"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={4}
+              value={pinConfirm}
+              onChange={(e) => setPinConfirm(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              autoComplete="new-password"
+            />
+          </label>
+          {pinError && <p className="form-error" role="alert">{pinError}</p>}
+          <div className="btn-row">
+            <button type="button" className="btn btn-secondary" onClick={() => setPinOpen(false)} disabled={pinBusy}>Cancelar</button>
+            <button type="submit" className="btn btn-primary btn-grow" disabled={pinBusy}>{pinBusy ? 'Guardando…' : 'Cambiar PIN'}</button>
           </div>
         </form>
       </Sheet>

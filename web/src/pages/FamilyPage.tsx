@@ -6,6 +6,7 @@ import {
 } from '../components/ui';
 import { Icon } from '../components/icons';
 import { formatFullDate } from '../format';
+import { AVATARS_ADMIN, AVATARS_CHILD } from '../avatars';
 import type { FamilyUser, Role } from '../types';
 
 interface Draft {
@@ -19,8 +20,6 @@ interface Draft {
   active: boolean;
 }
 
-const AVATARS_CHILD = ['🙂', '👦', '👧', '🧒', '👶', '😎', '🦊', '🐼', '🐱', '🐶', '🦄', '🐯'];
-const AVATARS_ADMIN = ['👩', '👨', '🧑', '👩‍🦰', '👨‍🦱', '👵', '👴', '🙂'];
 const NEW_COLORS = ['#0A84FF', '#34C759', '#FF9F0A', '#FF375F', '#BF5AF2', '#5AC8FA', '#FF6482', '#64D2FF'];
 
 export default function FamilyPage() {
@@ -144,7 +143,7 @@ export default function FamilyPage() {
   }
 
   const editingSelf = !!draft?.id && draft.id === user?.id;
-  const avatars = draft?.role === 'admin' ? [...AVATARS_ADMIN, ...AVATARS_CHILD] : AVATARS_CHILD;
+  const avatars = draft?.role === 'admin' ? AVATARS_ADMIN : AVATARS_CHILD;
 
   return (
     <div className="page">

@@ -151,5 +151,50 @@ export function authRoutes(db) {
     res.json({ ok: true });
   });
 
+  // Cambiar el personaje o el color del propio perfil (todos los usuarios).
+  router.patch('/profile', requireAuth, (req, res) => {
+    const body = req.body || {};
+    const sets = [];
+    const values = [];
+    const changes = [];
+    if (body.avatar !== undefined) {
+      const avatar = requireAvatar(body.avatar, req.user.avatar || '');
+      if (avatar !== req.user.avatar) { sets.push('avatar = ?'); values.push(avatar); changes.push('personaje'); }
+    }
+    if (body.color !== undefined) {
+      const color = requireColor(body.color, 'color', req.user.color);
+      if (color !== String(req.user.color || '').toUpperCase()) { sets.push('color = ?'); values.push(color); changes.push('color'); }
+    }
+    if (sets.length) {
+      values.push(req.user.id);
+      db.prepare(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`).run(...values);
+      logAudit(db, req.user.id, 'user.profile', 'user', req.user.id, `${req.user.name} cambió su perfil: ${changes.join(', ')}`);
+    }
+    const row = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+    res.json({ user: publicUser(row) });
+  });
+
+  // Cambiar el PIN propio (solo hijos; los administradores usan contraseña).
+  router.post('/pin', requireAuth, (req, res) => {
+    if (req.user.role !== 'child') throw forbidden('Los administradores usan contraseña, no PIN');
+    const key = `pin:${clientKey(req, req.user.id)}`;
+    if (tooManyAttempts(key)) throw new ApiError(429, 'Demasiados intentos. Espera unos minutos y vuelve a probar.');
+    const body = req.body || {};
+    const current = typeof body.current === 'string' || typeof body.current === 'number' ? String(body.current).trim() : '';
+    const next = validPin(body.next, 'El PIN nuevo');
+    if (!/^\d{4}$/.test(current)) throw badRequest('Escribe tu PIN actual de 4 números');
+    const row = db.prepare('SELECT pin_hash FROM users WHERE id = ?').get(req.user.id);
+    if (!row || !verifySecret(current, row.pin_hash)) {
+      registerFailure(key);
+      throw badRequest('El PIN actual no es correcto');
+    }
+    if (next === current) throw badRequest('El PIN nuevo debe ser distinto del actual');
+    attempts.delete(key);
+    db.prepare('UPDATE users SET pin_hash = ? WHERE id = ?').run(hashSecret(next), req.user.id);
+    db.prepare('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?').run(req.user.id, req.sessionHash);
+    logAudit(db, req.user.id, 'user.pin', 'user', req.user.id, `${req.user.name} cambió su PIN`);
+    res.json({ ok: true });
+  });
+
   return router;
 }

@@ -95,20 +95,28 @@ export function Sheet({
   wide?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // El efecto depende solo de «open»: así no se vuelve a ejecutar (ni roba el foco
+  // a los campos) cuando la página se redibuja al escribir. La función de cierre
+  // se guarda en una referencia para usar siempre la última.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onCloseRef.current(); };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const t = window.setTimeout(() => panelRef.current?.focus(), 40);
+    const t = window.setTimeout(() => {
+      const panel = panelRef.current;
+      if (panel && !panel.contains(document.activeElement)) panel.focus();
+    }, 40);
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
       window.clearTimeout(t);
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return createPortal(

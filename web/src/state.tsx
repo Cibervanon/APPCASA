@@ -122,6 +122,7 @@ interface AuthCtx {
   refreshAccounts: () => Promise<void>;
   refreshSettings: () => Promise<void>;
   onLoggedIn: (user: User) => void;
+  updateUser: (user: User) => void;
   logout: () => Promise<void>;
 }
 
@@ -189,6 +190,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(next);
   }, []);
 
+  const updateUser = useCallback((next: User) => {
+    setUser(next);
+  }, []);
+
   const logout = useCallback(async () => {
     try { await api('/auth/logout', { method: 'POST' }); } catch { /* ignorar */ }
     setUser(null);
@@ -197,8 +202,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshAccounts]);
 
   const value = useMemo<AuthCtx>(
-    () => ({ user, ready, setupDone, accounts, settings, refreshAccounts, refreshSettings, onLoggedIn, logout }),
-    [user, ready, setupDone, accounts, settings, refreshAccounts, refreshSettings, onLoggedIn, logout],
+    () => ({ user, ready, setupDone, accounts, settings, refreshAccounts, refreshSettings, onLoggedIn, updateUser, logout }),
+    [user, ready, setupDone, accounts, settings, refreshAccounts, refreshSettings, onLoggedIn, updateUser, logout],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
