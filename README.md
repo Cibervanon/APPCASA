@@ -60,7 +60,7 @@ Todas las capturas están hechas con la app real (`scripts/screenshots.mjs`) sob
 
 Un widget de verdad para la pantalla de inicio, con tamaño **pequeño** y **grande**. Muestra el resumen de toda la familia si entras como padre o madre, o tus tareas y lo que llevas ganado si entras como hijo o hija. Funciona **junto con la PWA**: los datos son los mismos y viven en tu NAS.
 
-**Descargar:** [última versión en GitHub Releases](https://github.com/Cibervanon/APPCASA/releases/latest) (`appcasa-widget-1.0.0.apk`).
+**Descargar:** [última versión en GitHub Releases](https://github.com/Cibervanon/APPCASA/releases/latest) (`appcasa-widget-1.0.1.apk`). Todas las versiones se firman con la misma clave fija, así que las nuevas se instalan encima de las anteriores sin desinstalar y conservan la sesión.
 
 1. Descarga el APK en el móvil Android y ábrelo (permite instalar apps de esta fuente).
 2. Abre **AppCasa Widget**, escribe la dirección de tu NAS (`http://IP-DEL-NAS:8080` o tu `https://…ts.net` de Tailscale), pulsa **Ver cuentas** y entra con tu contraseña o PIN.
@@ -164,7 +164,7 @@ Comprobado antes de publicar la versión 1.1.1:
 - **5 pruebas de integración del servidor:** configuración inicial y permisos; tarifas con cierre y reapertura de mes; pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría; y dos pruebas de **familia numerosa** (5–6 hijos y 3 administradores): permisos, cambio de PIN y de perfil, cuentas pausadas y eliminadas, límite de intentos, 12 marcas simultáneas, tope de 20 por día, totales y saldos de 6 hijos.
 - **Interfaz en Chrome real (25 comprobaciones):** hijos que cambian personaje y color, «Sorpréndeme», cambio de PIN con errores y acierto, entrada con el PIN nuevo, administradora que cambia su personaje y el PIN de una hija (y cierra su sesión), padre que marca por un hijo, páginas de administración bloqueadas a los hijos, login por PIN, marcar y deshacer, persistencia, service worker, «Buscar actualizaciones» → «Actualizar ahora», modo sin conexión, edición de día y capturas sin errores de navegador.
 - Sin errores de página en la app.
-- **Widget Android 1.0.0:** compila con Gradle (`./gradlew :app:assembleDebug`) y el APK contiene la actividad de configuración, el proveedor del widget y el permiso de internet. El flujo de GitHub lo publica en Releases con la etiqueta `widget-v1.0.0`. **No se ha podido probar en un móvil Android ni en Nothing OS** en el equipo de desarrollo; el aspecto y la instalación hay que confirmarlos en el móvil.
+- **Widget Android 1.0.1:** compila con Gradle (`./gradlew :app:assembleRelease`) y el APK contiene la actividad de configuración, el proveedor del widget y el permiso de internet. Se firma con la clave fija del repositorio (`android/keystore/appcasa-widget.p12`). El flujo de GitHub lo publica en Releases con la etiqueta `widget-v1.0.1`. **No se ha podido probar en un móvil Android ni en Nothing OS** en el equipo de desarrollo; el aspecto y la instalación hay que confirmarlos en el móvil.
 
 > La imagen Docker se construye en GitHub Actions en cada cambio (amd64) y está preparada para el DXP4800 Plus. **No se ha podido arrancar dentro de un Docker real en el equipo de desarrollo**: si al desplegar en el NAS algo falla, los registros del proyecto en la app Docker muestran la causa.
 

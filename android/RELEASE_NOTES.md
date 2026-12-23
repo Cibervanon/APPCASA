@@ -2,7 +2,12 @@
 
 Widget para Android y Nothing OS que muestra el resumen de AppCasa en la pantalla de inicio.
 
-## Novedades
+## Novedades de la 1.0.1
+
+- **Firma fija:** todas las versiones del APK se firman con la misma clave. Las versiones nuevas se instalan encima de las anteriores sin desinstalar y conservan la sesión y la configuración del widget.
+- Si tenías instalada la **1.0.0** (firmada con una clave temporal), desinstálala una vez e instala la 1.0.1. A partir de la 1.0.1 las siguientes actualizaciones se instalan encima.
+
+## Funciones
 
 - **Pequeño y grande:** añade el widget y estíralo con el dedo para cambiar de tamaño.
 - **Según la cuenta:**
@@ -23,5 +28,5 @@ Widget para Android y Nothing OS que muestra el resumen de AppCasa en la pantall
 ## Notas
 
 - Funciona junto con la PWA: los datos son los mismos y viven en tu NAS.
-- Es un APK firmado en modo depuración, pensado para instalar en casa (no está en Google Play).
+- Es un APK firmado con la clave fija del proyecto, pensado para instalar en casa (no está en Google Play).
 - La sesión se guarda en el almacenamiento privado de la app. Si cambias el PIN o la contraseña, vuelve a entrar desde la app del widget.

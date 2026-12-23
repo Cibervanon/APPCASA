@@ -9,11 +9,11 @@ La app principal de AppCasa es una PWA: se instala desde el navegador y funciona
 ## Descargar e instalar
 
 1. Entra en **[Releases del repositorio](https://github.com/Cibervanon/APPCASA/releases/latest)**.
-2. Descarga el archivo `appcasa-widget-1.0.0.apk` en tu móvil Android.
+2. Descarga el archivo `appcasa-widget-1.0.1.apk` en tu móvil Android.
 3. Ábrelo. Android pedirá permitir la instalación de apps de esta fuente (es normal en APK descargados fuera de Google Play); actívalo y pulsa **Instalar**.
 4. Abre la app **AppCasa Widget** en el cajón de aplicaciones.
 
-> El APK está firmado en modo depuración, suficiente para instalarlo en casa. No está publicado en Google Play. Para actualizarlo, descarga el APK de la versión nueva e instálalo encima.
+> **Actualizaciones:** todas las versiones se firman con la misma clave fija (`android/keystore/appcasa-widget.p12`), así que para actualizar basta con descargar el APK nuevo e instalarlo encima: se conservan la sesión, la cuenta y el widget. No está en Google Play. Si tenías instalada la versión **1.0.0**, que se firmó con una clave temporal, desinstálala una vez e instala la 1.0.1; a partir de ahí las siguientes se instalan encima.
 
 ## Conectar con el NAS
 
@@ -73,12 +73,14 @@ Requisitos: JDK 17 o 21 y el SDK de Android (Android Studio o las herramientas d
 
 ```bash
 cd android
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+El APK firmado queda en `android/app/build/outputs/apk/release/app-release.apk`. Para desarrollo también sirve `./gradlew :app:assembleDebug` (se firma con la clave de depuración local y no es válido para actualizar el de Releases).
 
-En Windows (Git Bash): `./gradlew.bat :app:assembleDebug` o `cmd //c gradlew.bat :app:assembleDebug`.
+En Windows (Git Bash): `./gradlew.bat :app:assembleRelease` o `cmd //c gradlew.bat :app:assembleRelease`.
+
+La firma usa la clave fija incluida en `android/keystore/appcasa-widget.p12` (alias y contraseña: `appcasa-widget`). No es un secreto: está en el repositorio para que GitHub Actions y cualquier ordenador firmen igual. No borres ese archivo.
 
 ### Estructura
 
@@ -88,6 +90,7 @@ android/
 ├─ gradlew, gradlew.bat, gradle/wrapper/   Gradle 8.14.3
 └─ app/src/main/
    ├─ AndroidManifest.xml
+   ├─ keystore/appcasa-widget.p12   Clave fija de firma (ver keystore/README.md)
    ├─ java/com/cibervanon/appcasa/widget/
    │  ├─ ConfigActivity.java       Dirección del NAS, cuentas, PIN/contraseña
    │  ├─ ApiClient.java            /api/auth/accounts, /api/auth/login, /api/auth/me, /api/home
@@ -100,13 +103,13 @@ android/
 
 ### Publicar una versión del APK
 
-El flujo `.github/workflows/android-widget.yml` compila el APK en cada push a `main` (lo deja como artefacto del flujo) y lo publica en **GitHub Releases** cuando se sube una etiqueta que empieza por `widget-v`:
+El flujo `.github/workflows/android-widget.yml` compila el APK de release (firmado con la clave fija) en cada push a `main` (lo deja como artefacto del flujo) y lo publica en **GitHub Releases** cuando se sube una etiqueta que empieza por `widget-v`:
 
 ```bash
-git tag widget-v1.0.0
-git push origin widget-v1.0.0
+git tag widget-v1.0.1
+git push origin widget-v1.0.1
 ```
 
-Para una versión nueva, cambia `versionCode` y `versionName` en `android/app/build.gradle.kts` y crea la etiqueta correspondiente (`widget-v1.1.0`, etc.). El APK se sube como `appcasa-widget-<versión>.apk`.
+Para una versión nueva, sube `versionCode` en 1, cambia `versionName` en `android/app/build.gradle.kts` y crea la etiqueta correspondiente (`widget-v1.1.0`, etc.). El APK se sube como `appcasa-widget-<versión>.apk` y se instala encima del anterior conservando la sesión.
 
 > **Pendiente de probar en un móvil real:** el APK compila y se ha revisado su manifiesto, pero en el equipo de desarrollo no hay ningún Android ni emulador con Nothing OS, así que la instalación y el aspecto final del widget en la pantalla de inicio hay que verlos en tu Nothing. Si algo falla, dime qué muestra o envía una captura y lo ajusto.

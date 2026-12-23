@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## Widget Android 1.0.1 — 23 de diciembre de 2026
+
+### Cambiado
+
+- **Firma fija del APK:** se ha creado la clave `android/keystore/appcasa-widget.p12` y el flujo de GitHub ahora compila `assembleRelease` firmado con ella. Las versiones nuevas se instalan encima de las anteriores sin desinstalar y conservan la sesión y la configuración del widget.
+- Si se tenía instalada la 1.0.0 (clave temporal), hay que desinstalarla una vez; a partir de la 1.0.1 las actualizaciones se instalan encima.
+
 ## Widget Android 1.0.0 — 23 de diciembre de 2026
 
 ### Añadido
