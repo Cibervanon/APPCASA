@@ -18,6 +18,7 @@ interface Draft {
   pin: string;
   password: string;
   active: boolean;
+  earns: boolean;
 }
 
 const NEW_COLORS = ['#0A84FF', '#34C759', '#FF9F0A', '#FF375F', '#BF5AF2', '#5AC8FA', '#FF6482', '#64D2FF'];
@@ -57,6 +58,7 @@ export default function FamilyPage() {
       pin: '',
       password: '',
       active: true,
+      earns: false,
     });
   }
 
@@ -71,6 +73,7 @@ export default function FamilyPage() {
       pin: '',
       password: '',
       active: u.active,
+      earns: u.earns,
     });
   }
 
@@ -98,7 +101,10 @@ export default function FamilyPage() {
           active: draft.active,
         };
         if (draft.role === 'child' && draft.pin) body.pin = draft.pin;
-        if (draft.role === 'admin' && draft.password) body.password = draft.password;
+        if (draft.role === 'admin') {
+          if (draft.password) body.password = draft.password;
+          body.earns = draft.earns;
+        }
         await api(`/users/${draft.id}`, { method: 'PATCH', body });
         toast('Cuenta actualizada');
       } else {
@@ -109,7 +115,10 @@ export default function FamilyPage() {
           avatar: draft.avatar,
         };
         if (draft.role === 'child') body.pin = draft.pin;
-        else body.password = draft.password;
+        else {
+          body.password = draft.password;
+          body.earns = draft.earns;
+        }
         await api('/users', { method: 'POST', body });
         toast(draft.role === 'child' ? 'Hijo/a añadido' : 'Administrador/a añadido');
       }
@@ -186,7 +195,9 @@ export default function FamilyPage() {
                   <div className="row-main">
                     <span className="row-title">{u.name}{u.id === user?.id ? ' (tú)' : ''}</span>
                     <span className="row-sub">
-                      {u.role === 'child' ? 'Hijo/a · entra con PIN' : 'Administrador/a · entra con contraseña'}
+                      {u.role === 'child'
+                        ? 'Hijo/a · entra con PIN'
+                        : `Administrador/a · entra con contraseña${u.earns ? ' · también gana propinas' : ''}`}
                       {u.active ? '' : ' · desactivado'}
                     </span>
                   </div>
@@ -198,7 +209,7 @@ export default function FamilyPage() {
         );
       })}
 
-      <p className="hint">Los hijos ven las tareas y lo que gana cada uno. Pueden marcar sus propias tareas; los administradores pueden editar todo.</p>
+      <p className="hint">Los hijos ven las tareas y lo que gana cada uno. Pueden marcar sus propias tareas; los administradores pueden editar todo. Si un administrador activa «También gana propinas», aparece en Hoy como uno más y lo que gane se suma a su saldo (Dinero y Metas).</p>
 
       <Sheet
         open={!!draft}
@@ -254,6 +265,16 @@ export default function FamilyPage() {
                   autoComplete="new-password"
                 />
               </label>
+            )}
+
+            {draft.role === 'admin' && (
+              <div className="switch-row">
+                <div>
+                  <span className="row-title">También gana propinas</span>
+                  <span className="row-sub">Aparece en Hoy como uno más: puede marcar tareas para sí y lo que gane se suma a su saldo, igual que el de los hijos (Dinero y Metas).</span>
+                </div>
+                <Toggle checked={draft.earns} onChange={(earns) => setDraft({ ...draft, earns })} label="También gana propinas" />
+              </div>
             )}
 
             {draft.id && (

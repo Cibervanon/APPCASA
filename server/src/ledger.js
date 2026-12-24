@@ -11,10 +11,14 @@ export function isMonthClosed(db, year, month) {
   return !!getClosedMonth(db, year, month);
 }
 
+// Personas que participan en las tareas: los hijos e hijas y los administradores
+// que tienen activado «También gana propinas» (earns = 1).
 export function listChildren(db, { activeOnly = false } = {}) {
   return db
     .prepare(
-      `SELECT id, name, color, avatar, active FROM users WHERE role = 'child' ${activeOnly ? 'AND active = 1' : ''} ORDER BY id`,
+      `SELECT id, name, color, avatar, active FROM users
+       WHERE (role = 'child' OR earns = 1) ${activeOnly ? 'AND active = 1' : ''}
+       ORDER BY CASE role WHEN 'child' THEN 0 ELSE 1 END, id`,
     )
     .all()
     .map((c) => ({ ...c, active: !!c.active }));
@@ -183,7 +187,7 @@ export function allBalances(db) {
   }
   const ids = new Set([
     ...earned.keys(), ...paid.keys(), ...adj.keys(),
-    ...db.prepare("SELECT id FROM users WHERE role = 'child'").all().map((u) => u.id),
+    ...db.prepare("SELECT id FROM users WHERE role = 'child' OR earns = 1").all().map((u) => u.id),
   ]);
   const out = new Map();
   for (const id of ids) {

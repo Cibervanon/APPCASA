@@ -235,6 +235,87 @@ test('tarifas, cierre de mes, pagos, ajustes, metas y exportación', async () =>
   }
 });
 
+test('un administrador puede ganar propinas y tener su propia hucha', async () => {
+  const s = await makeServer();
+  try {
+    const admin = await setupFamily(s);
+    const users = (await s.call('GET', '/api/users')).data;
+    const padre = users.find((u) => u.role === 'admin' && u.id !== admin.id);
+    const tasks = (await s.call('GET', '/api/tasks')).data;
+    const lavadora = tasks[0];
+
+    // De serie, los administradores no participan en las tareas.
+    assert.equal(admin.earns, false);
+    assert.equal(users.find((u) => u.id === admin.id).earns, false);
+    let home = (await s.call('GET', `/api/home?date=${today}`)).data;
+    assert.ok(!home.children.some((c) => c.id === admin.id));
+    const denied = await s.call('POST', '/api/entries/increment', { opId: 'op-adm-self-0', taskId: lavadora.id, date: today, delta: 1, userId: admin.id });
+    assert.equal(denied.status, 400);
+    assert.equal((await s.call('POST', '/api/payments', { userId: padre.id, amountCents: 100, date: today })).status, 400);
+    assert.equal((await s.call('POST', '/api/goals', { userId: padre.id, name: 'Café', targetCents: 500 })).status, 400);
+
+    // Activar «También gana propinas» en la propia cuenta.
+    const patch = await s.call('PATCH', `/api/users/${admin.id}`, { earns: true });
+    assert.equal(patch.status, 200, JSON.stringify(patch.data));
+    assert.equal(patch.data.earns, true);
+    const status = await s.call('GET', '/api/auth/status');
+    assert.equal(status.data.user.earns, true);
+
+    home = (await s.call('GET', `/api/home?date=${today}`)).data;
+    assert.ok(home.children.some((c) => c.id === admin.id && c.totalCents === 0));
+
+    // Marca una tarea para sí: 4 € a su hucha.
+    const inc = await s.call('POST', '/api/entries/increment', { opId: 'op-adm-self-1', taskId: lavadora.id, date: today, delta: 1, userId: admin.id });
+    assert.equal(inc.status, 200, JSON.stringify(inc.data));
+    assert.equal(inc.data.count, 1);
+
+    home = (await s.call('GET', `/api/home?date=${today}`)).data;
+    const self = home.children.find((c) => c.id === admin.id);
+    assert.equal(self.totalCents, 400);
+    assert.equal(self.balanceCents, 400);
+
+    const month = (await s.call('GET', `/api/month?year=${Y}&month=${M}`)).data;
+    assert.equal(month.children.find((c) => c.userId === admin.id).totalCents, 400);
+
+    let money = (await s.call('GET', `/api/money?year=${Y}`)).data;
+    let me = money.children.find((c) => c.userId === admin.id);
+    assert.equal(me.totalEarnedCents, 400);
+    assert.equal(me.balanceCents, 400);
+
+    // Meta y pago propios, igual que cualquier hijo.
+    const goal = await s.call('POST', '/api/goals', { userId: admin.id, name: 'Café especial', icon: '☕', targetCents: 500 });
+    assert.equal(goal.status, 201, JSON.stringify(goal.data));
+    const pay = await s.call('POST', '/api/payments', { userId: admin.id, amountCents: 150, date: today, note: 'Retirado' });
+    assert.equal(pay.status, 201, JSON.stringify(pay.data));
+    money = (await s.call('GET', `/api/money?year=${Y}`)).data;
+    me = money.children.find((c) => c.userId === admin.id);
+    assert.equal(me.balanceCents, 250);
+
+    // Logros y exportación incluyen al administrador que gana.
+    const ach = (await s.call('GET', `/api/achievements?date=${today}`)).data;
+    assert.ok(ach.children.some((c) => c.userId === admin.id));
+    const csv = await s.call('GET', `/api/export/csv?year=${Y}&month=${M}`);
+    assert.match(String(csv.data), /Madre;Lavadora;1;4,00;4,00/);
+
+    // Desactivarlo lo saca de las listas, pero conserva su historial.
+    await s.call('PATCH', `/api/users/${admin.id}`, { earns: false });
+    home = (await s.call('GET', `/api/home?date=${today}`)).data;
+    assert.ok(!home.children.some((c) => c.id === admin.id));
+    money = (await s.call('GET', `/api/money?year=${Y}`)).data;
+    assert.ok(!money.children.some((c) => c.userId === admin.id));
+    await s.call('PATCH', `/api/users/${admin.id}`, { earns: true });
+    money = (await s.call('GET', `/api/money?year=${Y}`)).data;
+    assert.equal(money.children.find((c) => c.userId === admin.id).balanceCents, 250);
+
+    // La opción es solo para administradores: los hijos ya ganan siempre.
+    const kid = (await s.call('POST', '/api/users', { name: 'Hija', role: 'child', pin: '1234' })).data;
+    assert.equal(kid.earns, false);
+    assert.equal((await s.call('PATCH', `/api/users/${kid.id}`, { earns: true })).status, 400);
+  } finally {
+    s.close();
+  }
+});
+
 test('modo vacaciones, ajustes y versión', async () => {
   const s = await makeServer();
   try {

@@ -234,7 +234,7 @@ export default function MonthPage() {
 
       {data && data.children.length > 0 && tab === 'registro' && selectedChild && (
         <>
-          <div className="chips" role="tablist" aria-label="Elegir hijo">
+          <div className="chips" role="tablist" aria-label="Elegir persona">
             {data.children.map((c) => (
               <button
                 key={c.userId}
@@ -309,7 +309,7 @@ export default function MonthPage() {
         open={confirm !== null}
         title={confirm === 'close' ? '¿Cerrar el mes?' : '¿Reabrir el mes?'}
         message={confirm === 'close'
-          ? 'Se guardará una foto del resumen de cada hijo. Las tarifas que cambies después no modificarán este mes. Podrás reabrirlo si hace falta.'
+          ? 'Se guardará una foto del resumen de cada persona. Las tarifas que cambies después no modificarán este mes. Podrás reabrirlo si hace falta.'
           : 'El mes volverá a estar abierto. Los cambios de tarifas que hagas se aplicarán a sus registros y se podrán editar los días.'}
         confirmLabel={confirm === 'close' ? 'Cerrar mes' : 'Reabrir mes'}
         busy={busy}

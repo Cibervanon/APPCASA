@@ -146,7 +146,7 @@ export default function MoneyPage() {
         </EmptyState>
       )}
       {data && data.children.length === 0 && (
-        <EmptyState icon="people" title="Sin hijos todavía" text="Cuando crees cuentas para tus hijos aparecerán aquí sus propinas." />
+        <EmptyState icon="people" title="Sin hijos todavía" text="Cuando crees cuentas para tus hijos (o actives «También gana propinas» en un administrador) aparecerán aquí sus propinas y su saldo." />
       )}
 
       {data && data.children.map((child) => {

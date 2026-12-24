@@ -69,7 +69,7 @@ export function createSession(db, userId, userAgent) {
 }
 
 export function publicUser(u) {
-  return { id: u.id, name: u.name, role: u.role, color: u.color, avatar: u.avatar };
+  return { id: u.id, name: u.name, role: u.role, color: u.color, avatar: u.avatar, earns: !!u.earns };
 }
 
 export function authMiddleware(db) {
@@ -81,7 +81,7 @@ export function authMiddleware(db) {
     const hash = sha256(token);
     const row = db
       .prepare(
-        `SELECT s.expires_at, u.id, u.name, u.role, u.color, u.avatar, u.active
+        `SELECT s.expires_at, u.id, u.name, u.role, u.color, u.avatar, u.earns, u.active
          FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ?`,
       )
       .get(hash);
@@ -90,7 +90,7 @@ export function authMiddleware(db) {
       db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(hash);
       return next();
     }
-    req.user = { id: row.id, name: row.name, role: row.role, color: row.color, avatar: row.avatar };
+    req.user = { id: row.id, name: row.name, role: row.role, color: row.color, avatar: row.avatar, earns: !!row.earns };
     req.sessionHash = hash;
     // Renueva la sesión de forma deslizante cuando le queda menos de 60 días.
     if (new Date(row.expires_at).getTime() - Date.now() < 60 * 86400000) {

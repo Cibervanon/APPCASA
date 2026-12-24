@@ -120,6 +120,10 @@ const MIGRATIONS = [
     created_at TEXT NOT NULL
   );
   `,
+  // 2: los administradores pueden participar en las tareas y ganar propinas como los hijos.
+  `
+  ALTER TABLE users ADD COLUMN earns INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 function migrate(db) {

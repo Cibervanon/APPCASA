@@ -29,19 +29,21 @@ export function userRoutes(db) {
   router.get('/', (req, res) => {
     const rows = db
       .prepare(
-        `SELECT u.id, u.name, u.role, u.color, u.avatar, u.active, u.created_at AS createdAt,
+        `SELECT u.id, u.name, u.role, u.color, u.avatar, u.active, u.earns, u.created_at AS createdAt,
                 CASE WHEN u.pin_hash IS NOT NULL THEN 1 ELSE 0 END AS hasPin,
                 (SELECT COUNT(*) FROM entries e WHERE e.user_id = u.id) AS entryCount
          FROM users u ORDER BY CASE u.role WHEN 'admin' THEN 0 ELSE 1 END, u.id`,
       )
       .all();
-    res.json(rows.map((u) => ({ ...u, active: !!u.active, hasPin: !!u.hasPin })));
+    res.json(rows.map((u) => ({ ...u, active: !!u.active, hasPin: !!u.hasPin, earns: !!u.earns })));
   });
 
   router.post('/', (req, res) => {
     const body = req.body || {};
     const name = requireString(body.name, 'El nombre', { min: 1, max: 24 });
     const role = requireEnum(body.role, 'El rol', ['child', 'admin']);
+    // Los hijos siempre ganan propinas; en administradores es opcional («También gana propinas»).
+    const earns = role === 'admin' && body.earns !== undefined ? requireBool(body.earns, 'ganar propinas') : false;
     const color = requireColor(body.color, 'color', COLORS[db.prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'child'").get().n % COLORS.length]);
     const avatar = requireAvatar(body.avatar, role === 'child' ? '🙂' : '👤');
     assertFreeName(name);
@@ -56,12 +58,12 @@ export function userRoutes(db) {
     const createdAt = nowIso();
     const info = db
       .prepare(
-        'INSERT INTO users (name, role, color, avatar, pin_hash, password_hash, active, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)',
+        'INSERT INTO users (name, role, color, avatar, pin_hash, password_hash, active, created_at, earns) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)',
       )
-      .run(name, role, color, avatar, pinHash, passwordHash, createdAt);
+      .run(name, role, color, avatar, pinHash, passwordHash, createdAt, earns ? 1 : 0);
     const user = getUser(Number(info.lastInsertRowid));
     logAudit(db, req.user.id, 'user.create', 'user', user.id, `${req.user.name} creó la cuenta de ${name} (${role === 'child' ? 'hijo/a' : 'administrador/a'})`);
-    res.status(201).json({ id: user.id, name: user.name, role: user.role, color: user.color, avatar: user.avatar, active: 1 });
+    res.status(201).json({ id: user.id, name: user.name, role: user.role, color: user.color, avatar: user.avatar, active: 1, earns: !!user.earns });
   });
 
   router.patch('/:id', (req, res) => {
@@ -95,6 +97,14 @@ export function userRoutes(db) {
       }
       if ((active ? 1 : 0) !== user.active) { sets.push('active = ?'); values.push(active ? 1 : 0); changes.push(active ? 'cuenta activada' : 'cuenta desactivada'); }
     }
+    if (body.earns !== undefined) {
+      const earns = requireBool(body.earns, 'ganar propinas');
+      if (user.role !== 'admin') throw badRequest('Los hijos e hijas ya ganan propinas; esta opción es solo para administradores');
+      if ((earns ? 1 : 0) !== user.earns) {
+        sets.push('earns = ?'); values.push(earns ? 1 : 0);
+        changes.push(earns ? 'ahora gana propinas' : 'ya no gana propinas');
+      }
+    }
     if (body.pin !== undefined && body.pin !== '') {
       if (user.role !== 'child') throw badRequest('Los administradores usan contraseña, no PIN');
       sets.push('pin_hash = ?'); values.push(hashSecret(validPin(body.pin))); changes.push('PIN nuevo');
@@ -120,7 +130,7 @@ export function userRoutes(db) {
       logAudit(db, req.user.id, 'user.update', 'user', id, `${req.user.name} actualizó la cuenta de ${name}: ${changes.join(', ')}`);
     }
     const updated = getUser(id);
-    res.json({ id: updated.id, name: updated.name, role: updated.role, color: updated.color, avatar: updated.avatar, active: updated.active });
+    res.json({ id: updated.id, name: updated.name, role: updated.role, color: updated.color, avatar: updated.avatar, active: updated.active, earns: !!updated.earns });
   });
 
   router.delete('/:id', (req, res) => {

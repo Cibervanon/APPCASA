@@ -27,7 +27,7 @@ export function buildCsv(db, year, month) {
   out.push(line(['Estado', view.status === 'closed' ? `Cerrado${view.closedBy ? ` por ${view.closedBy}` : ''}` : 'Abierto']));
   out.push('');
   out.push('RESUMEN DEL MES');
-  out.push(line(['Hijo/a', 'Tarea', 'Nº de veces', 'Tarifa (EUR)', 'Propina (EUR)']));
+  out.push(line(['Persona', 'Tarea', 'Nº de veces', 'Tarifa (EUR)', 'Propina (EUR)']));
   for (const c of view.children) {
     for (const r of c.rows) {
       out.push(line([c.name, r.name, r.count, r.rateCents === null ? '' : euros(r.rateCents), euros(r.amountCents)]));

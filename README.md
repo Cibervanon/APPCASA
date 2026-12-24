@@ -35,7 +35,8 @@ Tareas de serie (se pueden cambiar): 🧺 **Lavadora 4 €** · 🍽️ **Lavava
 | Rachas y 12 logros | Cierre de mes con foto fija del resumen | Copia de seguridad automática cada noche |
 | Recordatorio si no marcan tareas | Exportar a CSV (Excel) y PDF para imprimir | Registro de actividad de todo lo que cambia |
 | Deshacer al instante | Comparar hijos y ver el historial anual | Modo sin conexión: se marca sin red y se envía al volver |
-| Teclado PIN de 4 números | Modo vacaciones y cuentas activas/pausadas | Contraseñas y PIN cifrados (scrypt) |
+| Teclado PIN de 4 números | **Los padres también ganan:** «También gana propinas» en Familia, con su saldo, metas y logros | Contraseñas y PIN cifrados (scrypt) |
+| — | Modo vacaciones y cuentas activas/pausadas | — |
 | — | — | **Widget para Android y Nothing OS** (APK aparte, pequeño y grande) |
 
 ## Capturas

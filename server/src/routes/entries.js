@@ -11,9 +11,10 @@ import { getTimezone } from '../views.js';
 
 const MAX_COUNT = 20;
 
-function getChild(db, id) {
-  const user = db.prepare("SELECT id, name, role, active FROM users WHERE id = ? AND role = 'child'").get(id);
-  if (!user) throw badRequest('Ese usuario no es un hijo/a');
+// Hijos e hijas siempre; administradores solo si tienen activado «También gana propinas».
+function getPerson(db, id) {
+  const user = db.prepare("SELECT id, name, role, active FROM users WHERE id = ? AND (role = 'child' OR earns = 1)").get(id);
+  if (!user) throw badRequest('Esa persona no participa en las tareas');
   return user;
 }
 
@@ -32,14 +33,14 @@ export function entryRoutes(db) {
     const isAdmin = req.user.role === 'admin';
     let targetId;
     if (isAdmin) {
-      targetId = requireInt(body.userId, 'El hijo/a', { min: 1 });
+      targetId = requireInt(body.userId, 'La persona', { min: 1 });
     } else {
       if (body.userId !== undefined && body.userId !== null && Number(body.userId) !== req.user.id) {
         throw forbidden('Solo puedes marcar tus propias tareas');
       }
       targetId = req.user.id;
     }
-    const target = getChild(db, targetId);
+    const target = getPerson(db, targetId);
     if (!target.active) throw conflict('La cuenta está desactivada');
 
     const { year, month } = monthOf(date);
@@ -88,9 +89,9 @@ export function entryRoutes(db) {
   // Edición completa de un día (solo administradores).
   router.put('/day', requireAdmin, (req, res) => {
     const body = req.body || {};
-    const userId = requireInt(body.userId, 'El hijo/a', { min: 1 });
+    const userId = requireInt(body.userId, 'La persona', { min: 1 });
     const date = requireDate(body.date, 'La fecha');
-    const target = getChild(db, userId);
+    const target = getPerson(db, userId);
     if (!isPlainObject(body.counts)) throw badRequest('Faltan los recuentos del día');
     const notes = body.notes === undefined ? {} : body.notes;
     if (!isPlainObject(notes)) throw badRequest('Las notas no son válidas');

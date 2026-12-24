@@ -8,9 +8,10 @@ import { getTimezone } from '../views.js';
 import { logAudit } from '../audit.js';
 import { fmtEur, nowIso, zonedNow } from '../util.js';
 
-function getChild(db, id) {
-  const user = db.prepare("SELECT id, name, role, active FROM users WHERE id = ? AND role = 'child'").get(id);
-  if (!user) throw badRequest('Ese usuario no es un hijo/a');
+// Hijos e hijas siempre; administradores solo si tienen activado «También gana propinas».
+function getPerson(db, id) {
+  const user = db.prepare("SELECT id, name, role, active FROM users WHERE id = ? AND (role = 'child' OR earns = 1)").get(id);
+  if (!user) throw badRequest('Esa persona no participa en las tareas');
   return user;
 }
 
@@ -30,7 +31,7 @@ export function moneyRoutes(db) {
   // ---- Pagos ----
   router.post('/payments', requireAdmin, (req, res) => {
     const body = req.body || {};
-    const child = getChild(db, requireInt(body.userId, 'El hijo/a', { min: 1 }));
+    const child = getPerson(db, requireInt(body.userId, 'La persona', { min: 1 }));
     const amountCents = requireInt(body.amountCents, 'El importe', { min: 1, max: 10000000 });
     const date = requireDate(body.date || now().date, 'La fecha');
     const note = body.note !== undefined ? requireString(body.note, 'La nota', { min: 0, max: 120 }) : '';
@@ -53,7 +54,7 @@ export function moneyRoutes(db) {
   // ---- Ajustes (bonificaciones y descuentos) ----
   router.post('/adjustments', requireAdmin, (req, res) => {
     const body = req.body || {};
-    const child = getChild(db, requireInt(body.userId, 'El hijo/a', { min: 1 }));
+    const child = getPerson(db, requireInt(body.userId, 'La persona', { min: 1 }));
     const amountCents = requireInt(body.amountCents, 'El importe', { min: -10000000, max: 10000000 });
     if (amountCents === 0) throw badRequest('El importe no puede ser cero');
     const reason = requireString(body.reason, 'El motivo', { min: 1, max: 100 });
@@ -93,14 +94,14 @@ export function moneyRoutes(db) {
     const body = req.body || {};
     let targetId;
     if (req.user.role === 'admin') {
-      targetId = requireInt(body.userId, 'El hijo/a', { min: 1 });
+      targetId = requireInt(body.userId, 'La persona', { min: 1 });
     } else {
       if (body.userId !== undefined && body.userId !== null && Number(body.userId) !== req.user.id) {
         throw forbidden('Solo puedes crear metas para ti');
       }
       targetId = req.user.id;
     }
-    const child = getChild(db, targetId);
+    const child = getPerson(db, targetId);
     if (!child.active) throw badRequest('La cuenta está desactivada');
     const name = requireString(body.name, 'El nombre de la meta', { min: 1, max: 40 });
     const icon = body.icon !== undefined ? requireString(body.icon, 'El icono', { min: 1, max: 12 }) : '🎯';

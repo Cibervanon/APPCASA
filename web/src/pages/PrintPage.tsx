@@ -71,7 +71,7 @@ export default function PrintPage() {
             </div>
           </header>
 
-          {data.children.length === 0 && <p className="print-meta">No hay datos de hijos este mes.</p>}
+          {data.children.length === 0 && <p className="print-meta">No hay datos este mes.</p>}
 
           {data.children.map((child) => (
             <section key={child.userId} className="print-child">

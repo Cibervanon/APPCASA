@@ -171,7 +171,7 @@ export default function GoalsPage() {
                         <h3 className="goal-name">{goal.name}</h3>
                         <p className="goal-owner">
                           {child && <Avatar name={child.name} color={child.color} avatar={child.avatar} size={20} />}
-                          <span>{child?.name || 'Hijo/a'}</span>
+                          <span>{child?.name || 'Persona'}</span>
                         </p>
                       </div>
                       {canManage(goal) && (
@@ -201,7 +201,7 @@ export default function GoalsPage() {
             </div>
           )}
 
-          <p className="hint">El progreso usa el saldo pendiente de cobrar de cada hijo. Si registras un pago, el saldo baja.</p>
+          <p className="hint">El progreso usa el saldo pendiente de cobrar de cada persona (lo que ha ganado menos lo pagado). Si registras un pago, el saldo baja.</p>
 
           {achData && achData.children.length > 0 && selectedAch && (
             <section aria-label="Logros">
@@ -211,7 +211,7 @@ export default function GoalsPage() {
               </div>
 
               {achData.children.length > 1 && (
-                <div className="chips" role="tablist" aria-label="Elegir hijo">
+                <div className="chips" role="tablist" aria-label="Elegir persona">
                   {achData.children.map((c) => (
                     <button
                       key={c.userId}

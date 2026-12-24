@@ -28,7 +28,7 @@ Es la pantalla principal.
 **Quién ve qué:**
 
 - **Hijos:** ven sus tareas y las de sus hermanos con los botones desactivados (solo pueden marcar las suyas). Así cada uno ve lo que gana el otro. Solo pueden marcar días cercanos a hoy (±1 día): el día de hoy, ayer y mañana, por si se marca justo pasada la medianoche.
-- **Padres/madres:** eligen a cualquier hijo con las pestañas de arriba y pueden marcar o desmarcar por él. Además, pueden corregir cualquier día desde **Mes**.
+- **Padres/madres:** eligen a cualquier hijo con las pestañas de arriba y pueden marcar o desmarcar por él. Además, pueden corregir cualquier día desde **Mes**. Si en **Familia** activas **«También gana propinas»** en un administrador, esa persona aparece en **Hoy** como uno más y lo que gana se suma a su saldo.
 
 **Sin conexión:** si en algún momento te quedas sin Wi-Fi, la app sigue funcionando. Verás un aviso de «sin conexión»; puedes marcar igualmente y, cuando vuelva la red, los cambios se envían solos.
 
@@ -112,6 +112,7 @@ Las tareas iniciales son **Lavadora 4 €**, **Lavavajillas 3 €** y **Limpieza
   - Al cambiar el **PIN** de un hijo desde aquí se cierran sus sesiones abiertas: tendrá que entrar de nuevo con el PIN nuevo.
   - Solo se puede **eliminar** una cuenta que no tenga historial (ni tareas, ni pagos, ni metas). Si ya tiene historial, la app te pedirá que la pauses: no podrá entrar y se conserva todo.
 - **Administradores:** las dos cuentas de padre y madre. Puedes cambiar nombre, avatar y contraseña (mínimo 8 caracteres), y crear otra cuenta de administrador si lo necesitas.
+  - **«También gana propinas»:** interruptor en la ficha de un administrador (al crearlo o editarlo). Al activarlo, aparece en **Hoy** como uno más, marca sus propias tareas y lo ganado se suma a su **saldo**. En **Dinero** tiene su tarjeta (pagos, bonificaciones y descuentos), en **Metas** puede crear metas y consigue **logros**, y aparece en Mes, PDF, CSV y widget. Se puede desactivar cuando quieras sin perder el historial. Los hijos ganan siempre; esta opción es solo para administradores y los recordatorios push siguen siendo solo para los hijos.
 - No puedes eliminarte a ti mismo ni quedarte sin poder administrar: siempre debe quedar al menos un administrador activo.
 
 ## 8. Pantalla «Ajustes»

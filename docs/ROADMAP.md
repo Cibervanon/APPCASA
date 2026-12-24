@@ -2,7 +2,7 @@
 
 > **Esto es un documento de planificación.** Nada de lo que aparece en las fases 1 a 6 está implementado (salvo lo que se indica en «Punto de partida»). Sirve para pensar hacia dónde puede crecer la app, en qué orden tendría sentido y a quién ayudaría cada cosa.
 
-Última revisión: 23 de diciembre de 2026 (AppCasa 1.1.1 + Widget Android 1.0.1).
+Última revisión: 24 de diciembre de 2026 (AppCasa 1.2.0 + Widget Android 1.0.1).
 
 ## Punto de partida (ya implementado)
 
@@ -27,7 +27,7 @@
 ## Mapa visual
 
 ```text
-FASE 0  Base actual ........................ v1.1.1 + Widget 1.0.1
+FASE 0  Base actual ........................ v1.2.0 + Widget 1.0.1
    │
 FASE 1  Consolidar ......................... pulido del widget, accesibilidad, avisos y estado del NAS
    │

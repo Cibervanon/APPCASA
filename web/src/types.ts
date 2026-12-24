@@ -7,6 +7,7 @@ export interface User {
   color: string;
   avatar: string;
   active?: number | boolean;
+  earns?: boolean;
 }
 
 export interface Account {
@@ -19,6 +20,7 @@ export interface Account {
 
 export interface FamilyUser extends Account {
   active: boolean;
+  earns: boolean;
   createdAt: string;
   hasPin: boolean;
   entryCount: number;

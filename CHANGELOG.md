@@ -1,5 +1,16 @@
 # Historial de cambios
 
+## 1.2.0 — 24 de diciembre de 2026
+
+### Añadido
+
+- **Los padres y madres también pueden ganar propinas:** en **Familia**, al crear o editar un administrador hay un interruptor **«También gana propinas»**. Al activarlo, esa persona aparece en **Hoy** como uno más, marca sus tareas y lo que gana se suma a su **saldo** (la hucha).
+  - Tiene su propia tarjeta en **Dinero** (pagos, bonificaciones y descuentos), puede crear **metas** y consigue **logros**, igual que los hijos.
+  - Aparece también en **Mes**, comparativa, historial anual, PDF, CSV y widget.
+  - Se puede desactivar cuando se quiera: deja de aparecer en las listas, pero conserva su historial.
+  - Los hijos siguen ganando siempre; esta opción es solo para administradores. Los recordatorios push siguen siendo solo para los hijos.
+- En **Ajustes → Instalar en el móvil** la hoja ahora explica, si entras por `http://`, que el navegador solo deja crear un acceso directo y que para instalar la app de verdad hace falta la dirección `https://` (Tailscale).
+
 ## Widget Android 1.0.1 — 23 de diciembre de 2026
 
 ### Cambiado
