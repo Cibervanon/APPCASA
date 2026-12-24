@@ -401,6 +401,14 @@ export default function HomePage() {
                 ? (data.tasks.length ? 'Aún no hay tareas marcadas hoy' : 'No hay tareas activas')
                 : `${doneTasks} de ${data.tasks.length} tareas · ${selected.totalCount} ${selected.totalCount === 1 ? 'vez' : 'veces'}`}
             </p>
+            {data.tasks.length > 0 && (
+              <div className="hero-progress" aria-label={`Progreso de hoy: ${Math.round((doneTasks / data.tasks.length) * 100)}%`}>
+                <div className="hero-progress-track">
+                  <span style={{ width: `${Math.round((doneTasks / data.tasks.length) * 100)}%` }} />
+                </div>
+                <span className="hero-progress-label">{Math.round((doneTasks / data.tasks.length) * 100)}%</span>
+              </div>
+            )}
             <div className="hero-stats">
               <div><span>Este mes</span><strong>{fmtCents(selected.monthCents)}</strong></div>
               <div><span>Saldo</span><strong>{fmtCents(selected.balanceCents)}</strong></div>
@@ -414,6 +422,7 @@ export default function HomePage() {
               className={`quick-btn ${onlyPending ? 'active' : ''}`}
               onClick={() => setOnlyPending((v) => !v)}
             >
+              <Icon name="check" size={15} />
               <span>{onlyPending ? 'Ver todas' : 'Solo pendientes'}</span>
             </button>
             {user?.role === 'admin' && selected.id !== user.id && (
@@ -424,12 +433,12 @@ export default function HomePage() {
             )}
             {user?.role === 'admin' && (
               <Link to="/tareas" className="quick-btn">
-                <span aria-hidden="true">✨</span>
+                <Icon name="checklist" size={15} />
                 <span>Tareas</span>
               </Link>
             )}
             <Link to="/mes" className="quick-btn">
-              <span aria-hidden="true">📅</span>
+              <Icon name="calendar" size={15} />
               <span>Mapa del mes</span>
             </Link>
           </div>
@@ -476,7 +485,11 @@ export default function HomePage() {
                             {task.name}
                             {isSpecial && <span className="task-badge special">Especial</span>}
                           </div>
-                          <div className="task-rate">{fmtCents(task.rateCents)} por vez{note ? ` · ${note}` : ''}</div>
+                          <div className="task-rate">
+                            {fmtCents(task.rateCents)} por vez
+                            {count > 0 && <> · <strong>+{fmtCents(count * task.rateCents)}</strong></>}
+                            {note ? ` · ${note}` : ''}
+                          </div>
                           {hasSubtasks && (
                             <button
                               type="button"

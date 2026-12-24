@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## 1.3.1 — 24 de diciembre de 2026
+
+### Mejorado
+
+- **Vitrina de logros en cuadrícula:** los 32 logros dejan de aparecer apilados uno debajo de otro y pasan a una cuadrícula de medallas (**3 columnas en móvil, 4 en escritorio**), con barra de progreso global en la tarjeta de rachas, filtro segmentado (`Todos / Hechos / Pendientes`) y hoja de detalle al tocar cualquier medalla.
+- **Pantalla Hoy más clara y motivadora:** barra de progreso diaria dentro de la tarjeta principal, iconos en las acciones rápidas y subtotal ganado visible en cada tarea completada (`+4,00 €`).
+- **Mapa de calor equilibrado:** tamaño máximo contenido en escritorio para que no se deformen las casillas del calendario.
+- **Espaciado y jerarquía visual:** separación consistente entre secciones en todas las páginas, bordes sutiles en tarjetas (mejor contraste en modo oscuro), pestaña activa destacada en la barra inferior móvil, mejor ajuste de subtareas y botones semanales táctiles de 40 px.
+- **Corrección visual:** sombra corregida en el botón `+` de las tareas pendientes.
+
 ## 1.3.0 — 24 de diciembre de 2026
 
 ### Añadido

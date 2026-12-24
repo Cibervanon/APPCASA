@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type For
 import { api, errorMessage } from '../api';
 import { useAuth, useToast } from '../state';
 import {
-  Avatar, ColorPicker, ConfirmSheet, EmojiPicker, EmptyState, PageHeader, Sheet, Spinner,
+  Avatar, ColorPicker, ConfirmSheet, EmojiPicker, EmptyState, PageHeader, Segmented, Sheet, Spinner,
 } from '../components/ui';
 import { Icon } from '../components/icons';
 import { centsToInput, fmtCents, parseEuros } from '../format';
-import type { AchievementsData, Goal, GoalsData } from '../types';
+import type { Achievement, AchievementsData, Goal, GoalsData } from '../types';
 
 const GOAL_ICONS = ['🚲', '🎮', '📱', '👟', '🎧', '⚽', '🧱', '🎸', '🎁', '🏀', '📚', '💰'];
 
@@ -32,6 +32,7 @@ export default function GoalsPage() {
   const [toDelete, setToDelete] = useState<Goal | null>(null);
   const [achChildId, setAchChildId] = useState<number | null>(null);
   const [achFilter, setAchFilter] = useState<'all' | 'earned' | 'pending'>('all');
+  const [selectedBadge, setSelectedBadge] = useState<Achievement | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -230,62 +231,99 @@ export default function GoalsPage() {
                 </div>
               )}
 
-              <div className="card streak-card">
-                <div className="streak-box">
-                  <Icon name="flame" size={22} />
-                  <strong>{selectedAch.streak.current}</strong>
-                  <span>{selectedAch.streak.current === 1 ? 'día seguido' : 'días seguidos'}</span>
-                </div>
-                <div className="streak-box">
-                  <Icon name="trophy" size={22} />
-                  <strong>{selectedAch.streak.best}</strong>
-                  <span>mejor racha</span>
-                </div>
-                <div className="streak-box">
-                  <Icon name="checklist" size={22} />
-                  <strong>{selectedAch.totalCount}</strong>
-                  <span>tareas en total</span>
-                </div>
-              </div>
-
-              <div className="chips" role="group" aria-label="Filtrar logros">
-                {([
-                  ['all', `Todos (${selectedAch.achievements.length})`],
-                  ['earned', `Conseguidos (${selectedAch.achievements.filter((a) => a.earned).length})`],
-                  ['pending', `Pendientes (${selectedAch.achievements.filter((a) => !a.earned).length})`],
-                ] as const).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    className={`chip-person ${achFilter === val ? 'active' : ''}`}
-                    style={{ '--accent': selectedAch.color } as CSSProperties}
-                    onClick={() => setAchFilter(val)}
-                  >
-                    <span>{label}</span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="ach-grid">
-                {selectedAch.achievements
-                  .filter((a) => (achFilter === 'all' ? true : achFilter === 'earned' ? a.earned : !a.earned))
-                  .map((a) => (
-                  <div key={a.id} className={`ach-card ${a.earned ? 'earned' : 'locked'}`} style={{ '--accent': selectedAch.color } as CSSProperties}>
-                    <span className="ach-icon" aria-hidden="true">{a.icon}</span>
-                    <div className="ach-main">
-                      <span className="ach-name">{a.name}</span>
-                      <span className="ach-desc">{a.desc}</span>
-                      {!a.earned && (
-                        <div className="ach-progress">
-                          <div className="progress thin"><span style={{ width: `${Math.round((a.current / a.target) * 100)}%`, background: selectedAch.color }} /></div>
-                          <span className="ach-count">{a.current} / {a.target} {a.unit}</span>
-                        </div>
-                      )}
-                    </div>
-                    {a.earned && <span className="ach-check" aria-label="Conseguido"><Icon name="check" size={15} /></span>}
+              <div className="card streak-card" style={{ '--accent': selectedAch.color } as CSSProperties}>
+                <div className="streak-row">
+                  <div className="streak-box">
+                    <Icon name="flame" size={22} />
+                    <strong>{selectedAch.streak.current}</strong>
+                    <span>{selectedAch.streak.current === 1 ? 'día seguido' : 'días seguidos'}</span>
                   </div>
-                ))}
+                  <div className="streak-box">
+                    <Icon name="trophy" size={22} />
+                    <strong>{selectedAch.streak.best}</strong>
+                    <span>mejor racha</span>
+                  </div>
+                  <div className="streak-box">
+                    <Icon name="checklist" size={22} />
+                    <strong>{selectedAch.totalCount}</strong>
+                    <span>tareas en total</span>
+                  </div>
+                </div>
+                {(() => {
+                  const earnedCount = selectedAch.achievements.filter((a) => a.earned).length;
+                  const totalAch = selectedAch.achievements.length;
+                  const achPct = totalAch ? Math.round((earnedCount / totalAch) * 100) : 0;
+                  return (
+                    <div className="ach-summary-bar">
+                      <div className="ach-summary-top">
+                        <strong>Progreso de colección</strong>
+                        <span>{earnedCount} / {totalAch} · {achPct}%</span>
+                      </div>
+                      <div className="progress thin" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={achPct} aria-label="Progreso total de logros">
+                        <span style={{ width: `${achPct}%`, background: selectedAch.color }} />
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
+
+              <Segmented<'all' | 'earned' | 'pending'>
+                label="Filtrar logros"
+                value={achFilter}
+                onChange={setAchFilter}
+                options={[
+                  { value: 'all', label: `Todos (${selectedAch.achievements.length})` },
+                  { value: 'earned', label: `Hechos (${selectedAch.achievements.filter((a) => a.earned).length})` },
+                  { value: 'pending', label: `Pendientes (${selectedAch.achievements.filter((a) => !a.earned).length})` },
+                ]}
+              />
+
+              {(() => {
+                const filtered = selectedAch.achievements.filter((a) => (achFilter === 'all' ? true : achFilter === 'earned' ? a.earned : !a.earned));
+                if (filtered.length === 0) {
+                  return (
+                    <div className="card empty-card">
+                      <span className="empty-card-icon" aria-hidden="true">{achFilter === 'earned' ? '🏅' : '🎉'}</span>
+                      <p className="empty-card-title">{achFilter === 'earned' ? 'Aún no has conseguido logros' : '¡Los tienes todos!'}</p>
+                      <p className="muted small">{achFilter === 'earned' ? 'Marca tu primera tarea para desbloquear tu primera medalla.' : 'Has completado toda la colección.'}</p>
+                    </div>
+                  );
+                }
+                return (
+                  <div className="ach-grid">
+                    {filtered.map((a) => {
+                      const pct = Math.min(100, Math.round((a.current / a.target) * 100));
+                      return (
+                        <button
+                          key={a.id}
+                          type="button"
+                          className={`ach-tile ${a.earned ? 'earned' : 'locked'}`}
+                          style={{ '--accent': selectedAch.color } as CSSProperties}
+                          onClick={() => setSelectedBadge(a)}
+                          aria-label={`${a.name}: ${a.earned ? 'conseguido' : `${a.current} de ${a.target} ${a.unit}`}`}
+                        >
+                          <span className="ach-medal" aria-hidden="true">
+                            {a.icon}
+                            {a.earned && (
+                              <span className="ach-medal-pip"><Icon name="check" size={12} /></span>
+                            )}
+                          </span>
+                          <span className="ach-tile-name">{a.name}</span>
+                          {a.earned ? (
+                            <span className="ach-tile-done">Conseguido</span>
+                          ) : (
+                            <div className="ach-tile-progress">
+                              <div className="progress thin"><span style={{ width: `${pct}%`, background: selectedAch.color }} /></div>
+                              <span className="ach-tile-count">{a.current}/{a.target}</span>
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
+              <p className="hint center">Toca cualquier medalla para ver cómo se consigue.</p>
             </section>
           )}
         </>
@@ -336,6 +374,43 @@ export default function GoalsPage() {
             </div>
           </form>
         )}
+      </Sheet>
+
+      <Sheet
+        open={!!selectedBadge}
+        onClose={() => setSelectedBadge(null)}
+        title={selectedBadge?.name || 'Logro'}
+      >
+        {selectedBadge && selectedAch && (() => {
+          const pct = Math.min(100, Math.round((selectedBadge.current / selectedBadge.target) * 100));
+          return (
+            <div className="ach-detail" style={{ '--accent': selectedAch.color } as CSSProperties}>
+              <span className={`ach-medal lg ${selectedBadge.earned ? '' : 'locked'}`} aria-hidden="true">
+                {selectedBadge.icon}
+                {selectedBadge.earned && (
+                  <span className="ach-medal-pip"><Icon name="check" size={14} /></span>
+                )}
+              </span>
+              <span className={`badge ${selectedBadge.earned ? 'badge-open' : 'badge-closed'}`}>
+                {selectedBadge.earned ? '¡Conseguido!' : 'En progreso'}
+              </span>
+              <p className="ach-detail-desc">{selectedBadge.desc}</p>
+              <div className="ach-detail-progress">
+                <div className="progress">
+                  <span style={{ width: `${selectedBadge.earned ? 100 : pct}%`, background: selectedBadge.earned ? 'var(--green)' : selectedAch.color }} />
+                </div>
+                <span className="ach-detail-nums">
+                  {selectedBadge.earned
+                    ? `Completado · ${selectedBadge.target} ${selectedBadge.unit}`
+                    : `${selectedBadge.current} de ${selectedBadge.target} ${selectedBadge.unit} (${pct}%)`}
+                </span>
+              </div>
+              <button type="button" className="btn btn-primary btn-grow" style={{ width: '100%' }} onClick={() => setSelectedBadge(null)}>
+                Cerrar
+              </button>
+            </div>
+          );
+        })()}
       </Sheet>
 
       <ConfirmSheet
