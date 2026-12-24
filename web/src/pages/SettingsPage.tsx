@@ -14,7 +14,7 @@ import {
 } from '../pwa';
 import { fmtCents, formatIsoDateTime, monthLabel, todayStr } from '../format';
 import { AVATARS_PERSONAL } from '../avatars';
-import type { AuditRow, SettingsData, User } from '../types';
+import type { AuditRow, NotifyPrefs, SettingsData, User } from '../types';
 
 export default function SettingsPage() {
   const { user, settings, refreshSettings, refreshAccounts, updateUser, logout } = useAuth();
@@ -31,6 +31,14 @@ export default function SettingsPage() {
   const [pushAvailable, setPushAvailable] = useState(pushSupported());
   const [pushOn, setPushOn] = useState(false);
   const [pushBusy, setPushBusy] = useState(false);
+  const [notifyPrefs, setNotifyPrefs] = useState<NotifyPrefs>({ reminder: true, special: true, cheer: true, weekly: true });
+
+  const [a11yLarge, setA11yLarge] = useState(() => {
+    try { return localStorage.getItem('appcasa_a11y_large') === '1'; } catch { return false; }
+  });
+  const [a11yContrast, setA11yContrast] = useState(() => {
+    try { return localStorage.getItem('appcasa_a11y_contrast') === '1'; } catch { return false; }
+  });
 
   const [familyName, setFamilyName] = useState('');
   const [vacFrom, setVacFrom] = useState('');
@@ -82,10 +90,34 @@ export default function SettingsPage() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'child' && pushAvailable) {
-      isPushSubscribed().then(setPushOn).catch(() => {});
-    }
+    if (!user) return;
+    if (pushAvailable) isPushSubscribed().then(setPushOn).catch(() => {});
+    api<NotifyPrefs>('/push/prefs').then(setNotifyPrefs).catch(() => {});
   }, [user, pushAvailable]);
+
+  function toggleA11yLarge(next: boolean) {
+    setA11yLarge(next);
+    document.documentElement.classList.toggle('a11y-large', next);
+    try { localStorage.setItem('appcasa_a11y_large', next ? '1' : '0'); } catch { /* ignorar */ }
+  }
+
+  function toggleA11yContrast(next: boolean) {
+    setA11yContrast(next);
+    document.documentElement.classList.toggle('a11y-contrast', next);
+    try { localStorage.setItem('appcasa_a11y_contrast', next ? '1' : '0'); } catch { /* ignorar */ }
+  }
+
+  async function patchNotifyPref(key: keyof NotifyPrefs, value: boolean) {
+    const prev = notifyPrefs;
+    setNotifyPrefs({ ...notifyPrefs, [key]: value });
+    try {
+      const updated = await api<NotifyPrefs>('/push/prefs', { method: 'PATCH', body: { [key]: value } });
+      setNotifyPrefs(updated);
+    } catch (err) {
+      setNotifyPrefs(prev);
+      toast(errorMessage(err));
+    }
+  }
 
   async function patch(patchBody: Record<string, unknown>, okMsg?: string): Promise<SettingsData | null> {
     try {
@@ -301,7 +333,7 @@ export default function SettingsPage() {
         <span className="profile-edit">Editar <Icon name="chevronRight" size={16} /></span>
       </button>
 
-      <div className="section-head"><h2 className="section-title">Apariencia</h2></div>
+      <div className="section-head"><h2 className="section-title">Apariencia y accesibilidad</h2></div>
       <div className="card pad-xs">
         <Segmented<ThemeMode>
           label="Tema"
@@ -313,6 +345,22 @@ export default function SettingsPage() {
             { value: 'dark', label: 'Oscuro' },
           ]}
         />
+      </div>
+      <div className="card list-card">
+        <div className="list-row">
+          <div className="row-main">
+            <span className="row-title">Texto más grande</span>
+            <span className="row-sub">Aumenta el tamaño de letra en este dispositivo.</span>
+          </div>
+          <Toggle checked={a11yLarge} onChange={toggleA11yLarge} label="Texto más grande" />
+        </div>
+        <div className="list-row">
+          <div className="row-main">
+            <span className="row-title">Alto contraste</span>
+            <span className="row-sub">Textos y bordes más nítidos para leer mejor.</span>
+          </div>
+          <Toggle checked={a11yContrast} onChange={toggleA11yContrast} label="Alto contraste" />
+        </div>
       </div>
 
       <div className="section-head"><h2 className="section-title">App</h2></div>
@@ -360,38 +408,70 @@ export default function SettingsPage() {
         Como la app se sirve desde tu NAS, todos usan la misma versión. Al abrirla se comprueba sola si hay cambios; el botón «Buscar» lo hace al momento. Compilación {BUILD_ID}.
       </p>
 
-      {user.role === 'child' && (
-        <>
-          <div className="section-head"><h2 className="section-title">Notificaciones</h2></div>
-          {pushAvailable ? (
-            <div className="card list-card">
+      <div className="section-head"><h2 className="section-title">Notificaciones</h2></div>
+      {pushAvailable ? (
+        <div className="card list-card">
+          <div className="list-row">
+            <span className="row-icon info"><Icon name="bell" size={19} /></span>
+            <div className="row-main">
+              <span className="row-title">Activar notificaciones en este dispositivo</span>
+              <span className="row-sub">
+                {pushOn ? 'Recibirás los avisos que tengas activados abajo.' : 'Actívalas para recibir avisos de tareas especiales, ánimos o recordatorios.'}
+              </span>
+            </div>
+            <Toggle checked={pushOn} onChange={togglePush} disabled={pushBusy} label="Activar notificaciones" />
+          </div>
+          {pushOn && (
+            <>
               <div className="list-row">
-                <span className="row-icon info"><Icon name="bell" size={19} /></span>
                 <div className="row-main">
-                  <span className="row-title">Avisarme si no marco tareas</span>
-                  <span className="row-sub">Un recordatorio a las {settings?.reminderTime || '20:00'} si aún no has marcado nada. En vacaciones no se envía.</span>
+                  <span className="row-title">Tareas especiales</span>
+                  <span className="row-sub">{isAdmin ? 'Avisarme cuando un hijo complete una tarea especial.' : 'Avisarme cuando se cree una tarea especial.'}</span>
                 </div>
-                <Toggle checked={pushOn} onChange={togglePush} disabled={pushBusy} label="Avisarme si no marco tareas" />
+                <Toggle checked={notifyPrefs.special} onChange={(v) => patchNotifyPref('special', v)} label="Avisos de tareas especiales" />
               </div>
-              {pushOn && (
-                <div className="list-row">
-                  <span className="row-icon info"><Icon name="sparkles" size={19} /></span>
-                  <div className="row-main">
-                    <span className="row-title">Probar notificación</span>
-                    <span className="row-sub">Envía un aviso de prueba a este dispositivo.</span>
+              {!isAdmin && (
+                <>
+                  <div className="list-row">
+                    <div className="row-main">
+                      <span className="row-title">Recordatorio diario</span>
+                      <span className="row-sub">Si aún no has marcado nada a las {settings?.reminderTime || '20:00'}.</span>
+                    </div>
+                    <Toggle checked={notifyPrefs.reminder} onChange={(v) => patchNotifyPref('reminder', v)} label="Recordatorio diario" />
                   </div>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={testPush}>Probar</button>
-                </div>
+                  <div className="list-row">
+                    <div className="row-main">
+                      <span className="row-title">Ánimos de padres</span>
+                      <span className="row-sub">Cuando un padre o madre te envíe un 👍 👏 ❤️.</span>
+                    </div>
+                    <Toggle checked={notifyPrefs.cheer} onChange={(v) => patchNotifyPref('cheer', v)} label="Avisos de ánimos" />
+                  </div>
+                </>
               )}
-            </div>
-          ) : (
-            <div className="card pad-sm">
-              <p className="muted small">
-                Las notificaciones solo funcionan con HTTPS (por ejemplo, con Tailscale) y con la app instalada. En una dirección http normal el móvil no las permite. Todo lo demás funciona igual.
-              </p>
-            </div>
+              <div className="list-row">
+                <div className="row-main">
+                  <span className="row-title">Tareas semanales</span>
+                  <span className="row-sub">{isAdmin ? 'Recordatorio los domingos para revisar los retos semanales.' : 'Cuando revisen tu tarea semanal.'}</span>
+                </div>
+                <Toggle checked={notifyPrefs.weekly} onChange={(v) => patchNotifyPref('weekly', v)} label="Avisos de tareas semanales" />
+              </div>
+              <div className="list-row">
+                <span className="row-icon info"><Icon name="sparkles" size={19} /></span>
+                <div className="row-main">
+                  <span className="row-title">Probar notificación</span>
+                  <span className="row-sub">Envía un aviso de prueba a este dispositivo.</span>
+                </div>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={testPush}>Probar</button>
+              </div>
+            </>
           )}
-        </>
+        </div>
+      ) : (
+        <div className="card pad-sm">
+          <p className="muted small">
+            Las notificaciones solo funcionan con HTTPS (por ejemplo, con Tailscale) y con la app instalada. En una dirección http normal el móvil no las permite. Todo lo demás funciona igual.
+          </p>
+        </div>
       )}
 
       {isAdmin && settings && (
@@ -447,6 +527,40 @@ export default function SettingsPage() {
                 disabled={!settings.remindersEnabled}
                 onChange={(e) => patch({ reminderTime: e.target.value || '20:00' })}
                 aria-label="Hora del recordatorio"
+              />
+            </div>
+            <div className="list-row">
+              <div className="row-main">
+                <span className="row-title">Avisos de tareas especiales</span>
+                <span className="row-sub">Notifica a los hijos al crear una tarea especial y a los padres cuando se completa.</span>
+              </div>
+              <Toggle
+                checked={settings.specialNotifyEnabled}
+                onChange={(next) => patch({ specialNotifyEnabled: next }, next ? 'Avisos de tareas especiales activados' : 'Avisos de tareas especiales desactivados')}
+                label="Avisos de tareas especiales"
+              />
+            </div>
+            <div className="list-row">
+              <div className="row-main">
+                <span className="row-title">Revisión semanal los domingos</span>
+                <span className="row-sub">Recuerda a los administradores revisar las tareas semanales.</span>
+              </div>
+              <Toggle
+                checked={settings.weeklyReminderEnabled}
+                onChange={(next) => patch({ weeklyReminderEnabled: next }, next ? 'Aviso semanal activado' : 'Aviso semanal desactivado')}
+                label="Revisión semanal los domingos"
+              />
+            </div>
+            <div className="list-row">
+              <span className="row-icon info"><Icon name="clock" size={19} /></span>
+              <div className="row-main"><span className="row-title">Hora del aviso dominical</span></div>
+              <input
+                className="field-input field-time"
+                type="time"
+                value={settings.weeklyReminderTime}
+                disabled={!settings.weeklyReminderEnabled}
+                onChange={(e) => patch({ weeklyReminderTime: e.target.value || '19:00' })}
+                aria-label="Hora del aviso dominical"
               />
             </div>
           </div>

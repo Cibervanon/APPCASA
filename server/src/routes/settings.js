@@ -17,6 +17,9 @@ export function settingsView(db) {
     timezone: getTimezone(db),
     reminderTime: getSetting(db, 'reminder_time', '20:00'),
     remindersEnabled: getBoolSetting(db, 'reminders_enabled', true),
+    weeklyReminderEnabled: getBoolSetting(db, 'weekly_reminder_enabled', true),
+    weeklyReminderTime: getSetting(db, 'weekly_reminder_time', '19:00'),
+    specialNotifyEnabled: getBoolSetting(db, 'special_notify_enabled', true),
     backupsEnabled: getBoolSetting(db, 'backups_enabled', true),
     vacation: {
       from: getSetting(db, 'vacation_from', '') || '',
@@ -50,6 +53,16 @@ export function settingsRoutes(db, cfg) {
     }
     if (body.remindersEnabled !== undefined) {
       setSetting(db, 'reminders_enabled', requireBool(body.remindersEnabled, 'recordatorios') ? '1' : '0'); changes.push('recordatorios');
+    }
+    if (body.weeklyReminderEnabled !== undefined) {
+      setSetting(db, 'weekly_reminder_enabled', requireBool(body.weeklyReminderEnabled, 'aviso semanal') ? '1' : '0'); changes.push('aviso semanal');
+    }
+    if (body.weeklyReminderTime !== undefined) {
+      if (typeof body.weeklyReminderTime !== 'string' || !TIME_RE.test(body.weeklyReminderTime)) throw badRequest('La hora del aviso semanal no es válida');
+      setSetting(db, 'weekly_reminder_time', body.weeklyReminderTime); changes.push('hora del aviso semanal');
+    }
+    if (body.specialNotifyEnabled !== undefined) {
+      setSetting(db, 'special_notify_enabled', requireBool(body.specialNotifyEnabled, 'avisos de tareas especiales') ? '1' : '0'); changes.push('avisos de tareas especiales');
     }
     if (body.backupsEnabled !== undefined) {
       setSetting(db, 'backups_enabled', requireBool(body.backupsEnabled, 'copias') ? '1' : '0'); changes.push('copias de seguridad');

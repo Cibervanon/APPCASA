@@ -1,7 +1,7 @@
 import express from 'express';
-import { badRequest, requireString } from '../http.js';
+import { badRequest, requireBool, requireString } from '../http.js';
 import { requireAuth } from '../auth.js';
-import { configureWebPush, sendToUser } from '../push.js';
+import { configureWebPush, getNotifyPrefs, parseNotifyPrefs, sendToUser } from '../push.js';
 import { nowIso } from '../util.js';
 
 export function pushRoutes(db) {
@@ -11,6 +11,22 @@ export function pushRoutes(db) {
   router.get('/key', (req, res) => {
     const publicKey = configureWebPush(db);
     res.json({ publicKey });
+  });
+
+  router.get('/prefs', (req, res) => {
+    res.json(getNotifyPrefs(db, req.user.id));
+  });
+
+  router.patch('/prefs', (req, res) => {
+    const body = req.body || {};
+    const current = getNotifyPrefs(db, req.user.id);
+    const next = { ...current };
+    for (const key of ['reminder', 'special', 'cheer', 'weekly']) {
+      if (body[key] !== undefined) next[key] = requireBool(body[key], key);
+    }
+    const clean = parseNotifyPrefs(next);
+    db.prepare('UPDATE users SET notify_prefs = ? WHERE id = ?').run(JSON.stringify(clean), req.user.id);
+    res.json(clean);
   });
 
   router.post('/subscribe', (req, res) => {

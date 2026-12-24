@@ -31,6 +31,7 @@ export default function GoalsPage() {
   const [busy, setBusy] = useState(false);
   const [toDelete, setToDelete] = useState<Goal | null>(null);
   const [achChildId, setAchChildId] = useState<number | null>(null);
+  const [achFilter, setAchFilter] = useState<'all' | 'earned' | 'pending'>('all');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -247,8 +248,28 @@ export default function GoalsPage() {
                 </div>
               </div>
 
+              <div className="chips" role="group" aria-label="Filtrar logros">
+                {([
+                  ['all', `Todos (${selectedAch.achievements.length})`],
+                  ['earned', `Conseguidos (${selectedAch.achievements.filter((a) => a.earned).length})`],
+                  ['pending', `Pendientes (${selectedAch.achievements.filter((a) => !a.earned).length})`],
+                ] as const).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    className={`chip-person ${achFilter === val ? 'active' : ''}`}
+                    style={{ '--accent': selectedAch.color } as CSSProperties}
+                    onClick={() => setAchFilter(val)}
+                  >
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+
               <div className="ach-grid">
-                {selectedAch.achievements.map((a) => (
+                {selectedAch.achievements
+                  .filter((a) => (achFilter === 'all' ? true : achFilter === 'earned' ? a.earned : !a.earned))
+                  .map((a) => (
                   <div key={a.id} className={`ach-card ${a.earned ? 'earned' : 'locked'}`} style={{ '--accent': selectedAch.color } as CSSProperties}>
                     <span className="ach-icon" aria-hidden="true">{a.icon}</span>
                     <div className="ach-main">

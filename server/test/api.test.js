@@ -365,3 +365,90 @@ test('modo vacaciones, ajustes y versión', async () => {
     s.close();
   }
 });
+
+test('v3: semanal (mes del domingo), subtareas automáticas, especial, ánimos, prefs y más logros', async () => {
+  const s = await makeServer();
+  try {
+    await setupFamily(s);
+    const child = (await s.call('POST', '/api/users', { name: 'Leo', role: 'child', pin: '4321' })).data;
+    assert.equal((await s.call('POST', '/api/auth/login', { userId: child.id, secret: '4321' }, { as: 'kid' })).status, 200);
+
+    // 1. Tarea con subtareas: al marcar la última se completa y paga 1 vez.
+    const bath = (await s.call('POST', '/api/tasks', {
+      name: 'Limpieza baño', icon: '🚿', rateCents: 300, frequency: 'daily',
+      subtasks: ['Lavabo', 'Suelo'],
+    })).data;
+    assert.equal(bath.frequency, 'daily');
+    assert.deepEqual(bath.subtasks, ['Lavabo', 'Suelo']);
+
+    const sub1 = (await s.call('POST', '/api/entries/subtask', { taskId: bath.id, date: today, subtask: 'Lavabo', done: true }, { as: 'kid' })).data;
+    assert.equal(sub1.completed, false);
+    assert.equal(sub1.count, 0);
+    let home = (await s.call('GET', `/api/home?date=${today}`, undefined, { as: 'kid' })).data;
+    assert.equal(home.children.find((c) => c.id === child.id).totalCents, 0);
+
+    const sub2 = (await s.call('POST', '/api/entries/subtask', { taskId: bath.id, date: today, subtask: 'Suelo', done: true }, { as: 'kid' })).data;
+    assert.equal(sub2.completed, true);
+    assert.equal(sub2.count, 1);
+    home = (await s.call('GET', `/api/home?date=${today}`, undefined, { as: 'kid' })).data;
+    assert.equal(home.children.find((c) => c.id === child.id).totalCents, 300);
+
+    // 2. Tarea semanal: se paga en el mes del DOMINGO y no admite increment diario.
+    const weekly = (await s.call('POST', '/api/tasks', {
+      name: 'Cuarto recogido', icon: '🛏️', rateCents: 500, frequency: 'weekly',
+    })).data;
+    const deniedInc = await s.call('POST', '/api/entries/increment', { opId: 'op-weekly-bad-1', taskId: weekly.id, date: today, delta: 1, userId: child.id });
+    assert.equal(deniedInc.status, 400);
+
+    // Semana entre diciembre 2025 y enero 2026 (lunes 2025-12-29 -> domingo 2026-01-04).
+    const rev = (await s.call('POST', '/api/entries/weekly', {
+      userId: child.id, taskId: weekly.id, weekStart: '2025-12-29', status: 'done',
+    })).data;
+    assert.equal(rev.sundayDate, '2026-01-04');
+    const dec = (await s.call('GET', '/api/month?year=2025&month=12')).data;
+    const jan = (await s.call('GET', '/api/month?year=2026&month=1')).data;
+    assert.equal(dec.children.find((c) => c.userId === child.id)?.totalCents || 0, 0);
+    assert.equal(jan.children.find((c) => c.userId === child.id).totalCents, 500);
+
+    // Si enero 2026 se cierra, no se puede cambiar esa revisión semanal.
+    await s.call('POST', '/api/month/close', { year: 2026, month: 1 });
+    const blocked = await s.call('POST', '/api/entries/weekly', {
+      userId: child.id, taskId: weekly.id, weekStart: '2025-12-29', status: 'missed',
+    });
+    assert.equal(blocked.status, 409);
+
+    // 3. Tarea especial: aparece en Hoy y respeta su fecha.
+    const special = (await s.call('POST', '/api/tasks', {
+      name: 'Ayudar con maletas', icon: '✨', rateCents: 400, frequency: 'special', specialDate: today,
+    })).data;
+    assert.equal(special.frequency, 'special');
+    home = (await s.call('GET', `/api/home?date=${today}`, undefined, { as: 'kid' })).data;
+    assert.ok(home.tasks.some((t) => t.id === special.id && t.frequency === 'special'));
+
+    // 4. Ánimos de padres y marcar como visto.
+    const cheer = await s.call('POST', '/api/cheers', { toUserId: child.id, emoji: '👏', label: '¡Bravo!' });
+    assert.equal(cheer.status, 201);
+    const childDenied = await s.call('POST', '/api/cheers', { toUserId: child.id, emoji: '👏' }, { as: 'kid' });
+    assert.equal(childDenied.status, 403);
+    home = (await s.call('GET', `/api/home?date=${today}`, undefined, { as: 'kid' })).data;
+    assert.equal(home.unreadCheers.length, 1);
+    assert.equal(home.unreadCheers[0].emoji, '👏');
+    await s.call('POST', '/api/cheers/seen', { ids: [home.unreadCheers[0].id] }, { as: 'kid' });
+    home = (await s.call('GET', `/api/home?date=${today}`, undefined, { as: 'kid' })).data;
+    assert.equal(home.unreadCheers.length, 0);
+
+    // 5. Preferencias de notificación por usuario.
+    const prefs = (await s.call('PATCH', '/api/push/prefs', { cheer: false, weekly: true }, { as: 'kid' })).data;
+    assert.equal(prefs.cheer, false);
+    assert.equal(prefs.weekly, true);
+    assert.equal(prefs.reminder, true);
+
+    // 6. Logros ampliados (>= 30) incluyendo 'semanal1'.
+    const ach = (await s.call('GET', `/api/achievements?date=${today}`, undefined, { as: 'kid' })).data;
+    const leoAch = ach.children.find((c) => c.userId === child.id).achievements;
+    assert.ok(leoAch.length >= 30);
+    assert.equal(leoAch.find((a) => a.id === 'semanal1').earned, true);
+  } finally {
+    s.close();
+  }
+});

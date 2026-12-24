@@ -32,10 +32,13 @@ export function monthRange(year, month) {
 export function openMonthSummary(db, year, month) {
   const { from, to } = monthRange(year, month);
   const taskRows = db
-    .prepare('SELECT id, name, icon, rate_cents, active, sort_order, deleted_at FROM tasks ORDER BY sort_order, id')
+    .prepare('SELECT id, name, icon, rate_cents, active, sort_order, deleted_at, frequency FROM tasks ORDER BY sort_order, id')
     .all();
   const entries = db
     .prepare('SELECT user_id, task_id, count, rate_cents FROM entries WHERE date BETWEEN ? AND ?')
+    .all(from, to);
+  const weeklyDone = db
+    .prepare("SELECT user_id, task_id, rate_cents FROM weekly_reviews WHERE status = 'done' AND sunday_date BETWEEN ? AND ?")
     .all(from, to);
   const children = listChildren(db);
   const byChild = new Map(children.map((c) => [c.id, new Map()]));
@@ -51,6 +54,18 @@ export function openMonthSummary(db, year, month) {
     agg.count += e.count;
     agg.amountCents += e.count * e.rate_cents;
     agg.rates.add(e.rate_cents);
+  }
+  for (const w of weeklyDone) {
+    const map = byChild.get(w.user_id);
+    if (!map) continue;
+    let agg = map.get(w.task_id);
+    if (!agg) {
+      agg = { count: 0, amountCents: 0, rates: new Set() };
+      map.set(w.task_id, agg);
+    }
+    agg.count += 1;
+    agg.amountCents += w.rate_cents;
+    agg.rates.add(w.rate_cents);
   }
 
   const result = [];
@@ -69,7 +84,7 @@ export function openMonthSummary(db, year, month) {
       const amountCents = agg ? agg.amountCents : 0;
       rows.push({
         taskId: t.id, name: t.name, icon: t.icon, count, rateCents, amountCents,
-        active: !!t.active, deleted,
+        active: !!t.active, deleted, frequency: t.frequency || 'daily',
       });
       totalCents += amountCents;
       totalCount += count;
@@ -100,20 +115,27 @@ export function monthView(db, year, month, { isAdmin = false, now = null } = {})
 
   const { from, to } = monthRange(year, month);
   const allTasks = db
-    .prepare('SELECT id, name, icon, rate_cents, active, sort_order, deleted_at FROM tasks ORDER BY sort_order, id')
+    .prepare('SELECT id, name, icon, rate_cents, active, sort_order, deleted_at, frequency FROM tasks ORDER BY sort_order, id')
     .all();
   const entries = db
     .prepare('SELECT user_id, task_id, date, count, rate_cents, note FROM entries WHERE date BETWEEN ? AND ?')
     .all(from, to);
+  const weeklyDone = db
+    .prepare("SELECT user_id, task_id, sunday_date AS date, rate_cents FROM weekly_reviews WHERE status = 'done' AND sunday_date BETWEEN ? AND ?")
+    .all(from, to);
 
   // Tareas que se muestran: todas las no eliminadas y las eliminadas que tengan registros ese mes.
   const snapshotRows = summary.children.flatMap((c) => c.rows || []);
-  const referenced = new Set([...entries.map((e) => e.task_id), ...snapshotRows.map((r) => r.taskId)]);
+  const referenced = new Set([
+    ...entries.map((e) => e.task_id),
+    ...weeklyDone.map((w) => w.task_id),
+    ...snapshotRows.map((r) => r.taskId),
+  ]);
   const tasks = allTasks
     .filter((t) => !t.deleted_at || referenced.has(t.id))
     .map((t) => ({
       id: t.id, name: t.name, icon: t.icon, rateCents: t.rate_cents,
-      active: !!t.active, deleted: !!t.deleted_at,
+      active: !!t.active, deleted: !!t.deleted_at, frequency: t.frequency || 'daily',
     }));
 
   const childIds = summary.children.map((c) => c.userId);
@@ -136,6 +158,15 @@ export function monthView(db, year, month, { isAdmin = false, now = null } = {})
     if (e.note) cell.notes[e.task_id] = e.note;
     cell.totalCents += e.count * e.rate_cents;
     cell.totalCount += e.count;
+  }
+  for (const w of weeklyDone) {
+    const day = dayIndex.get(w.date);
+    if (!day) continue;
+    const cell = day.byChild[w.user_id];
+    if (!cell) continue;
+    cell.counts[w.task_id] = (cell.counts[w.task_id] || 0) + 1;
+    cell.totalCents += w.rate_cents;
+    cell.totalCount += 1;
   }
 
   const isCurrent = !!now && now.year === year && now.month === month;
@@ -164,7 +195,10 @@ export function allEarned(db) {
       earned.set(c.userId, (earned.get(c.userId) || 0) + c.totalCents);
     }
   }
-  for (const { ym } of db.prepare('SELECT DISTINCT substr(date, 1, 7) AS ym FROM entries').all()) {
+  const openMonths = new Set();
+  for (const { ym } of db.prepare('SELECT DISTINCT substr(date, 1, 7) AS ym FROM entries').all()) openMonths.add(ym);
+  for (const { ym } of db.prepare("SELECT DISTINCT substr(sunday_date, 1, 7) AS ym FROM weekly_reviews WHERE status = 'done'").all()) openMonths.add(ym);
+  for (const ym of openMonths) {
     const [y, m] = ym.split('-').map(Number);
     if (closedKeys.has(`${y}-${m}`)) continue;
     const summary = openMonthSummary(db, y, m);

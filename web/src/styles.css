@@ -787,3 +787,169 @@ a { color: var(--blue); text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+/* ---------- Accesibilidad básica ---------- */
+:focus-visible {
+  outline: 2.5px solid var(--blue);
+  outline-offset: 2px;
+}
+html.a11y-large {
+  font-size: 112.5%;
+}
+html.a11y-large .task-name,
+html.a11y-large .row-title,
+html.a11y-large .btn { font-size: 1.04em; }
+html.a11y-contrast {
+  --text-2: #2c2c2e;
+  --text-3: #48484a;
+  --sep: rgba(0, 0, 0, 0.28);
+}
+:root[data-theme='dark'].a11y-contrast {
+  --text-2: #e5e5ea;
+  --text-3: #c7c7cc;
+  --sep: rgba(255, 255, 255, 0.34);
+}
+.step-btn, .icon-btn.round { min-width: 44px; min-height: 44px; }
+
+/* ---------- Ánimo de padres ---------- */
+.cheer-banner {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 16px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255, 159, 10, 0.14), rgba(255, 55, 95, 0.12));
+  border: 1px solid rgba(255, 159, 10, 0.28);
+  animation: popIn 0.25s ease;
+}
+.cheer-banner-emoji { font-size: 30px; line-height: 1; flex-shrink: 0; }
+.cheer-banner-body { flex: 1; min-width: 0; }
+.cheer-banner-body strong { display: block; font-size: 14.5px; font-weight: 700; }
+.cheer-banner-body span { display: block; font-size: 13px; color: var(--text-2); margin-top: 1px; }
+.cheer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cheer-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 12px 6px; border-radius: 16px; border: 1.5px solid transparent;
+  background: var(--fill); color: var(--text); font-size: 12px; font-weight: 600;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.cheer-choice span:first-child { font-size: 28px; line-height: 1; }
+.cheer-choice.active { background: color-mix(in srgb, var(--blue) 14%, transparent); border-color: var(--blue); }
+.cheer-choice:active { transform: scale(0.95); }
+
+/* ---------- Acciones rápidas ---------- */
+.quick-actions {
+  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none;
+}
+.quick-actions::-webkit-scrollbar { display: none; }
+.quick-btn {
+  display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+  min-height: 40px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--sep); background: var(--card); color: var(--text);
+  font-size: 13.5px; font-weight: 650; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+.quick-btn:hover { background: var(--fill); }
+.quick-btn:active { transform: scale(0.96); }
+.quick-btn.active { background: var(--text); color: var(--bg); border-color: transparent; }
+
+/* ---------- Tareas especiales y subtareas ---------- */
+.task-card-wrap { display: flex; flex-direction: column; }
+.task-card.special {
+  border: 1.5px solid rgba(255, 159, 10, 0.45);
+  background: linear-gradient(135deg, color-mix(in srgb, #FF9F0A 8%, var(--card)), var(--card));
+}
+.task-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  vertical-align: middle; margin-left: 6px;
+}
+.task-badge.special { background: rgba(255, 159, 10, 0.18); color: #C96A00; }
+:root[data-theme='dark'] .task-badge.special { color: #FFD60A; }
+.task-badge.weekly { background: rgba(94, 92, 230, 0.14); color: #5E5CF6; }
+:root[data-theme='dark'] .task-badge.weekly { color: #A2A0FF; }
+.subtask-toggle {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 0; background: var(--fill); color: var(--text-2);
+  font-size: 12px; font-weight: 650; padding: 4px 10px; border-radius: 999px;
+  margin-top: 6px;
+}
+.subtask-list {
+  display: flex; flex-direction: column; gap: 2px;
+  margin: -6px 6px 2px; padding: 10px 12px 10px;
+  border-radius: 0 0 18px 18px;
+  background: color-mix(in srgb, var(--fill) 72%, var(--card));
+  border: 0.5px solid var(--sep); border-top: 0;
+}
+.subtask-row {
+  display: flex; align-items: center; gap: 10px;
+  min-height: 40px; padding: 4px 6px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; cursor: pointer;
+}
+.subtask-row:hover { background: var(--fill); }
+.subtask-row input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--accent, var(--blue)); flex-shrink: 0; }
+.subtask-row.done span { text-decoration: line-through; color: var(--text-3); }
+
+/* Editor de subtareas en TasksPage */
+.subtask-editor { display: flex; flex-direction: column; gap: 8px; }
+.subtask-editor-row { display: flex; align-items: center; gap: 8px; }
+.subtask-editor-row .field-input { flex: 1; }
+.template-grid { display: flex; flex-direction: column; gap: 8px; }
+.template-card {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 16px; border: 1px solid var(--sep);
+  background: var(--card); color: var(--text);
+  transition: transform 0.1s ease, background 0.15s ease;
+}
+.template-card:hover { background: var(--fill); }
+.template-card:active { transform: scale(0.98); }
+.template-emoji { font-size: 26px; flex-shrink: 0; }
+.template-info { flex: 1; min-width: 0; }
+.template-info strong { display: block; font-size: 14.5px; font-weight: 700; }
+.template-info span { display: block; font-size: 12.5px; color: var(--text-2); margin-top: 1px; }
+.template-rate { font-size: 13.5px; font-weight: 700; color: var(--blue); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+/* ---------- Tareas semanales ---------- */
+.weekly-card {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 14px; border-radius: 18px;
+  background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+.weekly-card.status-done { background: color-mix(in srgb, var(--green) 10%, var(--card)); }
+.weekly-card.status-missed { background: color-mix(in srgb, var(--red) 7%, var(--card)); }
+.weekly-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.weekly-btn {
+  min-height: 36px; min-width: 36px; padding: 0 11px;
+  border-radius: 10px; border: 1px solid var(--sep);
+  background: var(--fill); color: var(--text-2);
+  font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.weekly-btn.ok.active { background: var(--green); color: #fff; border-color: transparent; }
+.weekly-btn.no.active { background: var(--red); color: #fff; border-color: transparent; }
+.weekly-pill { font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; flex-shrink: 0; }
+.weekly-pill.done { background: rgba(52, 199, 89, 0.16); color: #1F8A3A; }
+.weekly-pill.missed { background: rgba(255, 59, 48, 0.14); color: #C92A2A; }
+.weekly-pill.pending { background: var(--fill); color: var(--text-2); }
+:root[data-theme='dark'] .weekly-pill.done { color: #65E284; }
+:root[data-theme='dark'] .weekly-pill.missed { color: #FF7B72; }
+
+/* ---------- Mapa de calor mensual ---------- */
+.heatmap-card { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.heatmap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.heatmap-title { font-size: 15px; font-weight: 700; }
+.heatmap-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-3); }
+.heatmap-swatch { width: 10px; height: 10px; border-radius: 3px; background: var(--fill); }
+.heatmap-swatch.l1 { background: color-mix(in srgb, var(--accent, var(--blue)) 26%, var(--fill)); }
+.heatmap-swatch.l2 { background: color-mix(in srgb, var(--accent, var(--blue)) 55%, var(--fill)); }
+.heatmap-swatch.l3 { background: var(--accent, var(--blue)); }
+.heatmap-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.heatmap-wd { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--text-3); text-transform: uppercase; padding-bottom: 2px; }
+.heatmap-cell {
+  aspect-ratio: 1; border: 0; border-radius: 8px; padding: 0;
+  background: var(--fill); color: var(--text-2);
+  font-size: 11.5px; font-weight: 650; display: grid; place-items: center;
+  transition: transform 0.1s ease;
+}
+.heatmap-cell:active { transform: scale(0.92); }
+.heatmap-cell.empty { background: transparent; pointer-events: none; }
+.heatmap-cell.l1 { background: color-mix(in srgb, var(--accent, var(--blue)) 26%, var(--fill)); color: var(--text); }
+.heatmap-cell.l2 { background: color-mix(in srgb, var(--accent, var(--blue)) 56%, var(--fill)); color: #fff; }
+.heatmap-cell.l3 { background: var(--accent, var(--blue)); color: #fff; }
+.heatmap-cell.today { box-shadow: inset 0 0 0 2px var(--text); }

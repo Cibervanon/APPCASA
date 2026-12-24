@@ -164,6 +164,75 @@ export default function MonthPage() {
             </button>
           </div>
 
+          {selectedChild && (
+            <section className="card heatmap-card" style={{ '--accent': selectedChild.color } as CSSProperties} aria-label="Mapa de calor del mes">
+              <div className="heatmap-head">
+                <h2 className="heatmap-title">Mapa de calor · {selectedChild.name}</h2>
+                <div className="heatmap-legend" aria-hidden="true">
+                  <span>−</span>
+                  <span className="heatmap-swatch" />
+                  <span className="heatmap-swatch l1" />
+                  <span className="heatmap-swatch l2" />
+                  <span className="heatmap-swatch l3" />
+                  <span>+</span>
+                </div>
+              </div>
+              {data.children.length > 1 && (
+                <div className="chips" role="tablist" aria-label="Elegir persona para mapa de calor">
+                  {data.children.map((c) => (
+                    <button
+                      key={c.userId}
+                      type="button"
+                      role="tab"
+                      aria-selected={c.userId === selectedChild.userId}
+                      className={`chip-person ${c.userId === selectedChild.userId ? 'active' : ''}`}
+                      style={{ '--accent': c.color } as CSSProperties}
+                      onClick={() => setChildId(c.userId)}
+                    >
+                      <Avatar name={c.name} color={c.color} avatar={c.avatar} size={22} />
+                      <span>{c.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="heatmap-grid">
+                {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((wd) => (
+                  <div key={wd} className="heatmap-wd">{wd}</div>
+                ))}
+                {(() => {
+                  const first = data.days[0];
+                  const leading = first ? (first.weekday === 0 ? 6 : first.weekday - 1) : 0;
+                  const cells = [];
+                  for (let i = 0; i < leading; i++) {
+                    cells.push(<span key={`pad-${i}`} className="heatmap-cell empty" aria-hidden="true" />);
+                  }
+                  for (const day of data.days) {
+                    const count = day.byChild[selectedChild.userId]?.totalCount || 0;
+                    const level = count === 0 ? '' : count === 1 ? 'l1' : count <= 3 ? 'l2' : 'l3';
+                    const dayNum = Number(day.date.slice(8, 10));
+                    const isToday = day.date === nowStr;
+                    cells.push(
+                      <button
+                        key={day.date}
+                        type="button"
+                        className={`heatmap-cell ${level} ${isToday ? 'today' : ''}`}
+                        title={`${dayNum}: ${count} ${count === 1 ? 'tarea' : 'tareas'}`}
+                        aria-label={`Día ${dayNum}, ${count} ${count === 1 ? 'tarea' : 'tareas'}`}
+                        onClick={() => {
+                          if (data.canEdit) setEditor({ date: day.date, childId: selectedChild.userId });
+                          else setTab('registro');
+                        }}
+                      >
+                        {dayNum}
+                      </button>,
+                    );
+                  }
+                  return cells;
+                })()}
+              </div>
+            </section>
+          )}
+
           {data.children.map((child) => (
             <section key={child.userId} className="card summary-card" style={{ '--accent': child.color } as CSSProperties}>
               <div className="summary-head">

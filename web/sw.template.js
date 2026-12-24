@@ -107,6 +107,9 @@ self.addEventListener('notificationclick', (event) => {
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of clients) {
         if ('focus' in client) {
+          if ('navigate' in client && url && !client.url.endsWith(url)) {
+            try { await client.navigate(url); } catch { /* ignorar */ }
+          }
           await client.focus();
           return;
         }

@@ -23,6 +23,11 @@ Es la pantalla principal.
 - Debajo está la lista de **Tareas de hoy**, la misma para todos. Cada tarea muestra su icono, nombre, tarifa y un botón grande **＋** para marcar.
 - Pulsa **＋** una vez por cada vez que se hace la tarea (por ejemplo, dos lavadoras → pulsa dos veces; verás **×2**).
 - Si te equivocas, pulsa **−** o **Deshacer** en el aviso que aparece abajo. Durante unos segundos puedes deshacer lo último que hayas marcado.
+- Las tareas pueden tener **subtareas**: despliega la lista tocando «1/3 subtareas» y marca las casillas. Cuando marcas la última, la tarea se completa y se paga sola **una vez**.
+- Las **tareas especiales** aparecen destacadas con la etiqueta «Especial» y la fecha para la que se crearon.
+- En **Retos semanales** se muestra cada tarea semanal; solo los administradores pueden marcarla como **Cumplida** o **No cumplida** (se paga en el mes del domingo de esa semana).
+- En la barra de **acciones rápidas** tienes «Solo pendientes», «Enviar ánimo» (padres), «Tareas» y «Mapa del mes».
+- Si un padre o madre te envía un **ánimo** (👍 👏 ❤️…), aparece una tarjeta arriba con el mensaje y el botón «¡Genial!» para cerrarla.
 - Las tareas marcadas hoy que no se pueden volver a pulsar (o las que ya no están activas) aparecen en **También hoy**.
 
 **Quién ve qué:**
@@ -37,6 +42,8 @@ Es la pantalla principal.
 Sirve para revisar y corregir el mes completo. Arriba se cambia de mes con las flechas y se ve si está **Abierto** o **Cerrado**.
 
 ### Resumen
+
+Antes de las tarjetas aparece el **mapa de calor** del hijo elegido: una cuadrícula de los días del mes donde cada día se colorea según cuántas tareas se marcaron (más intenso = más actividad). Tocar un día abre su edición si eres administrador o la vista «Día a día» si no.
 
 Una tarjeta por hijo con:
 
@@ -90,14 +97,19 @@ Cada hijo puede crear sus metas (una bici, unos auriculares, un balón…) con u
 ### Rachas y logros
 
 - **Racha:** días seguidos con al menos una tarea marcada. Los días del modo vacaciones no cuentan ni rompen la racha.
-- **Logros:** 12 insignias que se desbloquean solos (primer día, primera semana completa, meses cerrados, metas cumplidas, etc.). Se ven por hijo en la misma pantalla.
+- **Logros:** 32 insignias que se desbloquean solos (primer día, rachas largas, volumen de tareas, días redondos, fin de semana, semana fuerte, metas y tareas semanales). Puedes filtrarlos por **Todos**, **Conseguidos** y **Pendientes**.
+- **Ánimos:** los padres y madres pueden enviar un ánimo (👍 👏 ❤️ ⭐ 💪 🎉 🔥 🙌) desde la acción rápida de **Hoy**; los hijos lo ven en su pantalla principal.
 
 ## 6. Pantalla «Tareas» (solo administradores)
 
 Aquí se gestiona la lista única de tareas y tarifas que usan todos los hijos.
 
-- **Nueva tarea:** icono, nombre, tarifa por vez y si está activa.
-- **Editar:** cambia icono, nombre, tarifa o actívala/páusala.
+- **Nueva tarea:** icono, nombre, **tipo** (Diaria, Semanal o Especial), tarifa y si está activa.
+  - **Diaria:** se marca con el botón ＋ (varias veces al día si hace falta).
+  - **Semanal:** el padre o madre la revisa al final de la semana y la marca cumplida o no cumplida; se paga en el **mes del domingo** de esa semana.
+  - **Especial:** tarea puntual para una fecha; aparece destacada en «Hoy» y envía un aviso a los hijos al crearla (y a los padres al completarla).
+  - **Subtareas:** en las tareas diarias o especiales puedes añadir hasta 12 subtareas. Al marcar la última, la tarea se completa sola y se paga una vez. El botón **Plantillas** rellena el formulario con paquetes listos (limpieza del baño, cocina, mesa…).
+- **Editar:** cambia icono, nombre, tipo, subtareas, tarifa o actívala/páusala.
   - Si cambias la tarifa de una tarea ya usada, la app pregunta si quieres **aplicar la nueva tarifa a las tareas ya marcadas de los meses abiertos**. Si lo marcas, se recalcula lo ganado en los meses abiertos con el nuevo precio; los meses cerrados nunca cambian. Si no lo marcas, el cambio solo afecta a lo que se marque a partir de ahora.
 - **Pausar/activar:** una tarea pausada no aparece en «Hoy», pero se conserva en el historial.
 - **Ordenar:** flechas para subir o bajar el orden en que aparecen.
@@ -122,23 +134,21 @@ Cada persona puede cambiar lo suyo; los padres ven además las secciones de admi
 **Para todos:**
 
 - **Mi perfil:** toca la tarjeta con tu nombre (o **Editar**) para elegir tu **personaje** entre 48 avatares (caras, animales, héroes y aficiones), escribir otro emoji si lo prefieres y elegir tu **color**. El botón **Sorpréndeme** elige un personaje y un color al azar. El cambio se ve al momento en la app y en la pantalla de entrar.
-- **Apariencia:** tema **Automático**, **Claro** u **Oscuro**.
+- **Accesibilidad:** interruptores **Texto más grande** y **Alto contraste**, que se guardan en este dispositivo.
+- **Notificaciones** (para todos, si el móvil lo permite): activar los avisos de este dispositivo y elegir qué tipos recibir: **tareas especiales**, **recordatorio diario**, **ánimos de padres** y **tareas semanales**. Botón **Probar** para comprobar que llegan.
 - **App → Instalar en el móvil:** botón de instalación (o instrucciones si el móvil necesita hacerlo a mano). La app recuerda si ya está instalada.
 - **App → Buscar actualizaciones:** consulta si el NAS tiene una versión nueva publicada. Si la hay, aparece **Actualizar ahora**: se recargan los archivos nuevos sin reinstalar nada. Si no hay cambios, dice «Estás al día» y muestra la versión.
 
-**Solo hijos → Notificaciones y Cuenta:**
+**Solo hijos → Cuenta:**
 
 - **Cambiar mi PIN:** pide el PIN actual, el nuevo y su repetición. Al cambiarlo se cierran las sesiones abiertas en otros dispositivos; en este sigues dentro.
-
-- **Avisarme si no marco tareas:** activa un recordatorio push a la hora que fijen los padres si ese día no se ha marcado ninguna tarea. No se envía en vacaciones.
-- Requiere HTTPS (Tailscale) y la app instalada. Botón **Probar** para comprobar que llegan.
 
 **Cuenta (todos):** los administradores tienen **Cambiar mi contraseña** (mínimo 8 caracteres) y todos tienen **Cerrar sesión**.
 
 **Solo administradores:**
 
 - **Nombre de la familia:** se ve en la cabecera de la app.
-- **Recordatorios:** activar o desactivar los avisos diarios y elegir la hora (por defecto 20:00).
+- **Recordatorios:** activar o desactivar el aviso diario a los hijos y elegir la hora (por defecto 20:00). También puedes activar/desactivar los **avisos de tareas especiales** y la **revisión semanal de los domingos** (con su hora, por defecto 19:00).
 - **Modo vacaciones:** indicar fecha de inicio y fin. Durante esos días no se envían recordatorios y las rachas no se rompen (en «Hoy» aparece un aviso mientras está activo).
 - **Copias de seguridad:** muestra la última copia y el botón para **hacer una copia ahora**. Se guardan en `data/backups` (14 días automáticos a las 03:00).
 - **Registro de actividad:** últimas 100 acciones (quién marcó, editó, pagó, cambió tarifas o ajustes…) con fecha y hora.

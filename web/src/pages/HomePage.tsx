@@ -5,12 +5,23 @@ import { Link } from 'react-router-dom';
 import { api, ApiError, errorMessage } from '../api';
 import { useAuth, useToast } from '../state';
 import { enqueue, flushQueue, loadHomeCache, newOpId, readQueue, saveHomeCache } from '../offline';
-import { Avatar, EmptyState, PageHeader, Spinner } from '../components/ui';
+import { Avatar, EmptyState, PageHeader, Sheet, Spinner } from '../components/ui';
 import { Icon } from '../components/icons';
 import {
   firstName, fmtCents, formatLongDateNoYear, formatShortDate, todayStr, withAlpha,
 } from '../format';
-import type { HomeChild, HomeData, TaskMeta } from '../types';
+import type { HomeChild, HomeData, TaskMeta, WeeklyStatus } from '../types';
+
+const CHEER_OPTIONS = [
+  { emoji: '👍', label: '¡Bien hecho!' },
+  { emoji: '👏', label: '¡Bravo!' },
+  { emoji: '❤️', label: '¡Te queremos!' },
+  { emoji: '⭐', label: '¡Eres genial!' },
+  { emoji: '💪', label: '¡Qué constancia!' },
+  { emoji: '🎉', label: '¡A celebrarlo!' },
+  { emoji: '🔥', label: '¡Menuda racha!' },
+  { emoji: '🙌', label: '¡Gracias por ayudar!' },
+];
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -22,6 +33,11 @@ export default function HomePage() {
   const [offline, setOffline] = useState(!navigator.onLine);
   const [queued, setQueued] = useState(() => readQueue().length);
   const [selectedId, setSelectedId] = useState<number | null>(user?.role === 'child' ? user.id : null);
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [expandedTasks, setExpandedTasks] = useState<Record<number, boolean>>({});
+  const [cheerOpen, setCheerOpen] = useState(false);
+  const [cheerEmoji, setCheerEmoji] = useState('👏');
+  const [cheerBusy, setCheerBusy] = useState(false);
 
   const dataRef = useRef<HomeData | null>(null);
   dataRef.current = data;
@@ -175,6 +191,91 @@ export default function HomePage() {
 
   applyRef.current = (childId, task, delta) => { void applyDelta(childId, task, delta); };
 
+  async function toggleSubtask(childId: number, task: TaskMeta, subtask: string, done: boolean) {
+    const current = dataRef.current;
+    const me = userRef.current;
+    if (!current || !me) return;
+    if (current.monthClosed) { toast('El mes está cerrado.'); return; }
+    try {
+      const res = await api<{ subtasksDone: string[]; count: number; completed: boolean }>('/entries/subtask', {
+        method: 'POST',
+        body: { taskId: task.id, date: dateRef.current, subtask, done, ...(me.role === 'admin' ? { userId: childId } : {}) },
+      });
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          children: prev.children.map((c) => {
+            if (c.id !== childId) return c;
+            const prevCount = c.counts[task.id] || 0;
+            const deltaCount = res.count - prevCount;
+            return {
+              ...c,
+              counts: { ...c.counts, [task.id]: res.count },
+              subtasksDone: { ...c.subtasksDone, [task.id]: res.subtasksDone },
+              totalCents: c.totalCents + deltaCount * task.rateCents,
+              totalCount: c.totalCount + deltaCount,
+              monthCents: c.monthCents + deltaCount * task.rateCents,
+              balanceCents: c.balanceCents + deltaCount * task.rateCents,
+              totalHistorical: c.totalHistorical + deltaCount,
+            };
+          }),
+        };
+      });
+      if (res.completed) toast(`¡«${task.name}» completada!`);
+    } catch (err) {
+      toast(errorMessage(err));
+    }
+  }
+
+  async function setWeeklyReview(childId: number, task: TaskMeta, nextStatus: WeeklyStatus) {
+    const current = dataRef.current;
+    if (!current) return;
+    if (current.weeklyMonthClosed) { toast('El mes del domingo de esta semana está cerrado.'); return; }
+    try {
+      await api('/entries/weekly', {
+        method: 'POST',
+        body: { userId: childId, taskId: task.id, weekStart: current.weekStart, status: nextStatus },
+      });
+      setData((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          children: prev.children.map((c) => c.id !== childId ? c : {
+            ...c,
+            weeklyStatus: { ...c.weeklyStatus, [task.id]: nextStatus },
+          }),
+        };
+      });
+      toast(nextStatus === 'done' ? `«${task.name}» cumplida ✓` : nextStatus === 'missed' ? 'Marcada como no cumplida' : 'Vuelve a pendiente');
+      load(dateRef.current, true);
+    } catch (err) {
+      toast(errorMessage(err));
+    }
+  }
+
+  async function dismissCheers() {
+    if (!data?.unreadCheers?.length) return;
+    const ids = data.unreadCheers.map((c) => c.id);
+    setData((prev) => (prev ? { ...prev, unreadCheers: [] } : prev));
+    try { await api('/cheers/seen', { method: 'POST', body: { ids } }); } catch { /* ignorar */ }
+  }
+
+  async function sendCheer() {
+    if (!selected) return;
+    const choice = CHEER_OPTIONS.find((o) => o.emoji === cheerEmoji) || CHEER_OPTIONS[0]!;
+    setCheerBusy(true);
+    try {
+      await api('/cheers', { method: 'POST', body: { toUserId: selected.id, emoji: choice.emoji, label: choice.label } });
+      setCheerOpen(false);
+      toast(`Ánimo enviado a ${firstName(selected.name)} ${choice.emoji}`);
+    } catch (err) {
+      toast(errorMessage(err));
+    } finally {
+      setCheerBusy(false);
+    }
+  }
+
   const selected: HomeChild | undefined = useMemo(
     () => data?.children.find((c) => c.id === selectedId) ?? data?.children[0],
     [data, selectedId],
@@ -227,6 +328,9 @@ export default function HomePage() {
   const canMark = !!user && (user.role === 'admin' || selected?.id === user.id) && !data.monthClosed;
   const isOwnView = !!user && selected?.id === user.id;
   const doneTasks = selected ? data.tasks.filter((t) => (selected.counts[t.id] || 0) > 0).length : 0;
+  const visibleTasks = selected && onlyPending
+    ? data.tasks.filter((t) => (selected.counts[t.id] || 0) === 0)
+    : data.tasks;
   const others = data.children.filter((c) => c.id !== selected?.id);
 
   return (
@@ -249,6 +353,17 @@ export default function HomePage() {
         <div className="banner locked">
           <Icon name="lock" size={18} />
           <span>El mes está cerrado: no se pueden marcar tareas. Un administrador puede reabrirlo desde Mes.</span>
+        </div>
+      )}
+
+      {data.unreadCheers && data.unreadCheers.length > 0 && (
+        <div className="cheer-banner" role="status">
+          <span className="cheer-banner-emoji" aria-hidden="true">{data.unreadCheers[0]!.emoji}</span>
+          <div className="cheer-banner-body">
+            <strong>{data.unreadCheers[0]!.fromName} te envía ánimo</strong>
+            <span>{data.unreadCheers[0]!.label || '¡Sigue así, lo estás haciendo genial!'}</span>
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={dismissCheers}>¡Genial!</button>
         </div>
       )}
 
@@ -293,6 +408,32 @@ export default function HomePage() {
             </div>
           </section>
 
+          <div className="quick-actions" aria-label="Acciones rápidas">
+            <button
+              type="button"
+              className={`quick-btn ${onlyPending ? 'active' : ''}`}
+              onClick={() => setOnlyPending((v) => !v)}
+            >
+              <span>{onlyPending ? 'Ver todas' : 'Solo pendientes'}</span>
+            </button>
+            {user?.role === 'admin' && selected.id !== user.id && (
+              <button type="button" className="quick-btn" onClick={() => setCheerOpen(true)}>
+                <span aria-hidden="true">👏</span>
+                <span>Enviar ánimo</span>
+              </button>
+            )}
+            {user?.role === 'admin' && (
+              <Link to="/tareas" className="quick-btn">
+                <span aria-hidden="true">✨</span>
+                <span>Tareas</span>
+              </Link>
+            )}
+            <Link to="/mes" className="quick-btn">
+              <span aria-hidden="true">📅</span>
+              <span>Mapa del mes</span>
+            </Link>
+          </div>
+
           {!canMark && !data.monthClosed && (
             <p className="read-note">Solo {selected.name} puede marcar sus tareas. Los administradores también pueden editarlas.</p>
           )}
@@ -307,49 +448,91 @@ export default function HomePage() {
               <EmptyState icon="checklist" title="No hay tareas activas" text="Un administrador puede añadir o activar tareas.">
                 {user?.role === 'admin' && <Link className="btn btn-primary" to="/tareas">Gestionar tareas</Link>}
               </EmptyState>
+            ) : visibleTasks.length === 0 ? (
+              <div className="card empty-card">
+                <span className="empty-card-icon" aria-hidden="true">🎉</span>
+                <p className="empty-card-title">¡Todo hecho por hoy!</p>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setOnlyPending(false)}>Ver todas las tareas</button>
+              </div>
             ) : (
               <div className="task-list">
-                {data.tasks.map((task) => {
+                {visibleTasks.map((task) => {
                   const count = selected.counts[task.id] || 0;
                   const note = selected.notes[task.id];
+                  const isSpecial = task.frequency === 'special';
+                  const subtasks = task.subtasks || [];
+                  const hasSubtasks = subtasks.length > 0;
+                  const doneSubs = selected.subtasksDone?.[task.id] || [];
+                  const isExpanded = !!expandedTasks[task.id] || (hasSubtasks && doneSubs.length > 0 && count === 0);
                   return (
-                    <div
-                      key={task.id}
-                      className={`task-card ${count > 0 ? 'done' : ''}`}
-                      style={{ '--accent': selected.color, '--tint': withAlpha(selected.color, 0.09) } as CSSProperties}
-                    >
-                      <div className="task-icon" aria-hidden="true">{task.icon}</div>
-                      <div className="task-info">
-                        <div className="task-name">{task.name}</div>
-                        <div className="task-rate">{fmtCents(task.rateCents)} por vez{note ? ` · ${note}` : ''}</div>
-                      </div>
-                      {canMark ? (
-                        <div className="task-controls">
-                          {count > 0 && (
+                    <div key={task.id} className="task-card-wrap">
+                      <div
+                        className={`task-card ${count > 0 ? 'done' : ''} ${isSpecial ? 'special' : ''}`}
+                        style={{ '--accent': selected.color, '--tint': withAlpha(selected.color, 0.09) } as CSSProperties}
+                      >
+                        <div className="task-icon" aria-hidden="true">{task.icon}</div>
+                        <div className="task-info">
+                          <div className="task-name">
+                            {task.name}
+                            {isSpecial && <span className="task-badge special">Especial</span>}
+                          </div>
+                          <div className="task-rate">{fmtCents(task.rateCents)} por vez{note ? ` · ${note}` : ''}</div>
+                          {hasSubtasks && (
                             <button
                               type="button"
-                              className="step-btn"
-                              onClick={() => applyDelta(selected.id, task, -1)}
-                              aria-label={`Quitar una vez de ${task.name}`}
+                              className="subtask-toggle"
+                              onClick={() => setExpandedTasks((prev) => ({ ...prev, [task.id]: !isExpanded }))}
                             >
-                              <Icon name="minus" size={18} />
+                              {doneSubs.length}/{subtasks.length} subtareas {isExpanded ? '▴' : '▾'}
                             </button>
                           )}
-                          {count > 0 && <span className="task-count" aria-label={`${count} veces`}>{count}</span>}
-                          <button
-                            type="button"
-                            className="step-btn plus"
-                            onClick={() => applyDelta(selected.id, task, 1)}
-                            aria-label={`Marcar ${task.name}`}
-                            disabled={count >= 20}
-                          >
-                            <Icon name="plus" size={20} />
-                          </button>
                         </div>
-                      ) : (
-                        <span className={`task-pill ${count > 0 ? 'done' : ''}`}>
-                          {count > 0 ? `×${count}` : '—'}
-                        </span>
+                        {canMark ? (
+                          <div className="task-controls">
+                            {count > 0 && (
+                              <button
+                                type="button"
+                                className="step-btn"
+                                onClick={() => applyDelta(selected.id, task, -1)}
+                                aria-label={`Quitar una vez de ${task.name}`}
+                              >
+                                <Icon name="minus" size={18} />
+                              </button>
+                            )}
+                            {count > 0 && <span className="task-count" aria-label={`${count} veces`}>{count}</span>}
+                            <button
+                              type="button"
+                              className="step-btn plus"
+                              onClick={() => applyDelta(selected.id, task, 1)}
+                              aria-label={`Marcar ${task.name}`}
+                              disabled={count >= 20}
+                            >
+                              <Icon name="plus" size={20} />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className={`task-pill ${count > 0 ? 'done' : ''}`}>
+                            {count > 0 ? `×${count}` : '—'}
+                          </span>
+                        )}
+                      </div>
+                      {hasSubtasks && isExpanded && (
+                        <div className="subtask-list" style={{ '--accent': selected.color } as CSSProperties}>
+                          {subtasks.map((st) => {
+                            const checked = doneSubs.includes(st);
+                            return (
+                              <label key={st} className={`subtask-row ${checked ? 'done' : ''}`}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  disabled={!canMark}
+                                  onChange={(e) => toggleSubtask(selected.id, task, st, e.target.checked)}
+                                />
+                                <span>{st}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
                       )}
                     </div>
                   );
@@ -357,9 +540,57 @@ export default function HomePage() {
               </div>
             )}
             {canMark && data.tasks.length > 0 && (
-              <p className="hint">Toca <strong>+</strong> una vez por cada vez que hagas la tarea. Si la haces dos veces el mismo día, toca dos veces (×2).</p>
+              <p className="hint">Toca <strong>+</strong> una vez por cada vez que hagas la tarea. Si tiene subtareas, al marcar la última se completa sola.</p>
             )}
           </section>
+
+          {data.weeklyTasks && data.weeklyTasks.length > 0 && (
+            <section aria-label="Retos semanales">
+              <div className="section-head">
+                <h2 className="section-title">Retos semanales</h2>
+                <span className="section-meta">Se pagan el dom. {formatShortDate(data.sundayDate)}</span>
+              </div>
+              <div className="task-list">
+                {data.weeklyTasks.map((task) => {
+                  const status: WeeklyStatus = selected.weeklyStatus?.[task.id] || 'pending';
+                  const isAdmin = user?.role === 'admin';
+                  return (
+                    <div key={task.id} className={`weekly-card status-${status}`}>
+                      <div className="task-icon" aria-hidden="true">{task.icon}</div>
+                      <div className="task-info">
+                        <div className="task-name">{task.name}</div>
+                        <div className="task-rate">{fmtCents(task.rateCents)} si se cumple</div>
+                      </div>
+                      {isAdmin && !data.weeklyMonthClosed ? (
+                        <div className="weekly-actions" role="group" aria-label={`Revisar ${task.name}`}>
+                          <button
+                            type="button"
+                            className={`weekly-btn ok ${status === 'done' ? 'active' : ''}`}
+                            onClick={() => setWeeklyReview(selected.id, task, status === 'done' ? 'pending' : 'done')}
+                            aria-label={`Marcar ${task.name} como cumplida`}
+                          >
+                            ✓
+                          </button>
+                          <button
+                            type="button"
+                            className={`weekly-btn no ${status === 'missed' ? 'active' : ''}`}
+                            onClick={() => setWeeklyReview(selected.id, task, status === 'missed' ? 'pending' : 'missed')}
+                            aria-label={`Marcar ${task.name} como no cumplida`}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <span className={`weekly-pill ${status}`}>
+                          {status === 'done' ? 'Cumplida' : status === 'missed' ? 'No cumplida' : 'Pendiente'}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {others.length > 0 && (
             <section aria-label="Otros hoy">
@@ -381,6 +612,35 @@ export default function HomePage() {
           )}
         </>
       )}
+
+      <Sheet
+        open={cheerOpen}
+        onClose={() => { if (!cheerBusy) setCheerOpen(false); }}
+        title={selected ? `Enviar ánimo a ${firstName(selected.name)}` : 'Enviar ánimo'}
+        subtitle="Le aparecerá un aviso bonito en su pantalla de Hoy."
+        footer={(
+          <div className="btn-row">
+            <button type="button" className="btn btn-secondary" onClick={() => setCheerOpen(false)} disabled={cheerBusy}>Cancelar</button>
+            <button type="button" className="btn btn-primary btn-grow" onClick={sendCheer} disabled={cheerBusy}>
+              {cheerBusy ? 'Enviando…' : `Enviar ${cheerEmoji}`}
+            </button>
+          </div>
+        )}
+      >
+        <div className="cheer-grid">
+          {CHEER_OPTIONS.map((opt) => (
+            <button
+              key={opt.emoji}
+              type="button"
+              className={`cheer-choice ${cheerEmoji === opt.emoji ? 'active' : ''}`}
+              onClick={() => setCheerEmoji(opt.emoji)}
+            >
+              <span aria-hidden="true">{opt.emoji}</span>
+              <span>{opt.label.replace(/^¡|!$/g, '')}</span>
+            </button>
+          ))}
+        </div>
+      </Sheet>
     </div>
   );
 }

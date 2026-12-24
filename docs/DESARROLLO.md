@@ -36,7 +36,7 @@ server/
     push.js         Claves VAPID, suscripciones y envío de avisos
     backup.js       Copias consistentes de SQLite (API de backup en línea)
     audit.js        Registro de actividad
-    routes/         auth, users, tasks, entries, months, money, settings, export, push
+    routes/         auth, users, tasks, entries, months, money, settings, export, push, cheers
   scripts/
     seed-demo.mjs         Datos de demostración (npm run demo)
     reset-password.mjs    Restablecer contraseña/PIN desde el NAS
@@ -105,8 +105,12 @@ Tablas principales (SQLite, claves foráneas activas, WAL):
 - `settings` — pares clave/valor: nombre de familia, zona horaria, hora de recordatorio, vacaciones, última copia, claves VAPID.
 - `users` — `role` (`admin` | `child`), `name`, `color`, `avatar`, `active`, `password_hash` (admins) o `pin_hash` (hijos), `created_at`. Una cuenta solo se elimina si no tiene historial; si lo tiene, el servidor obliga a desactivarla (así nunca se pierden datos).
 - `sessions` — hash del token, usuario, caducidad deslizante de 90 días.
-- `tasks` — nombre, icono, tarifa actual en céntimos, `active`, orden, borrado lógico.
-- `entries` — una fila por `(user_id, task_id, date)` con `count` (1..20) y `rate_cents` (tarifa congelada en el momento de marcar). Índices por fecha y tarea.
+- `tasks` — nombre, icono, tarifa actual en céntimos, `active`, orden, borrado lógico; `frequency` (`daily` | `weekly` | `special`), `subtasks` (JSON con hasta 12 textos) y `special_date`.
+- `entries` — una fila por `(user_id, task_id, date)` con `count` (1..20) y `rate_cents` (tarifa congelada en el momento de marcar). Índices por fecha y tarea. Las subtareas no crean filas extra: al completarse la última se crea/mantiene una entrada con `count = 1`.
+- `entry_subtasks` — progreso de subtareas por `(user_id, task_id, date)` sin afectar a `entries` ni a rachas hasta completar todas.
+- `weekly_reviews` — revisión semanal `(user_id, task_id, week_start)` con `sunday_date`, `status` (`pending` | `done` | `missed`), `rate_cents` y quién/cuándo la revisó. Se contabiliza en el mes de `sunday_date`.
+- `cheers` — ánimos de administradores a hijos (`from_user_id`, `to_user_id`, `emoji`, `label`, `seen_at`).
+- `notify_prefs` (en `users`) — preferencias de aviso por persona en JSON.
 - `entry_ops` — idempotencia: cada operación offline lleva un `opId` único; si se reenvía, no se aplica dos veces.
 - `months` — estado (`open` | `closed`) y `snapshot` JSON del resumen al cerrar.
 - `payments` — pagos (importe, fecha, nota, quién lo creó).
@@ -145,8 +149,12 @@ Todas las rutas van bajo `/api`. Las que modifican datos exigen cuerpo JSON y qu
 - `PATCH /api/auth/profile` — cambia el propio personaje (`avatar`) y `color`; ignora rol o nombre
 - `POST /api/auth/pin` — (hijo) cambia su PIN pidiendo el actual; cierra las demás sesiones
 - `GET /api/home` — resumen del día (tareas, marcas de hoy, racha, importe).
-- `POST /api/entries/increment` — `{ taskId, date, delta: ±1, opId }`; idempotente.
+- `POST /api/entries/increment` — `{ taskId, date, delta: ±1, opId }`; idempotente. No admite tareas semanales.
+- `POST /api/entries/subtask` — `{ taskId, date, subtask, done }`; al completar la última subtarea crea la entrada ×1.
+- `POST /api/entries/weekly` — (admin) `{ userId, taskId, weekStart, status }`; se paga en el mes del domingo.
 - `PUT /api/entries/day` — (admin) edita cantidades de un hijo en un día.
+- `GET /api/cheers`, `POST /api/cheers` (admin), `POST /api/cheers/seen` — ánimos de padres.
+- `GET /api/push/prefs`, `PATCH /api/push/prefs` — preferencias de notificaciones por usuario.
 - `GET /api/month?year=&month=`, `GET /api/achievements`, `GET /api/history`
 - `GET /api/money?year=`, `GET /api/goals`, `POST/PATCH/DELETE /api/goals…`
 - `GET /api/settings`, `PATCH /api/settings` (admin)

@@ -1,5 +1,27 @@
 # Historial de cambios
 
+## 1.3.0 — 24 de diciembre de 2026
+
+### Añadido
+
+- **Tareas semanales con revisión de padres:** nuevo tipo **Semanal** en **Tareas** (editable, pausable, ordenable y borrable como las demás). En **Hoy** aparecen en «Retos semanales» y el administrador las marca **Cumplida** o **No cumplida**. Se pagan en el **mes del domingo** de esa semana; si ese mes está cerrado la revisión queda bloqueada.
+- **Tareas con subtareas:** una tarea diaria o especial puede tener hasta 12 subtareas. En **Hoy** se marcan con casillas y muestran el progreso; al completar la última, la tarea se completa y se paga **automáticamente una sola vez** (sigue contando como 1 tarea para rachas y logros).
+- **Tareas especiales:** tareas puntuales para una fecha concreta, destacadas en **Hoy** con etiqueta **Especial**. Al crearlas se avisa a los hijos y al completarlas se avisa a los administradores.
+- **Plantillas de tareas:** catálogo con paquetes listos (limpieza del baño, cocina, mesa, cuarto semanal, ropa, ayuda especial) que rellenan el formulario antes de guardar.
+- **Ánimos de padres:** botón rápido «Enviar ánimo» (👍 👏 ❤️ ⭐ 💪 🎉 🔥 🙌) en **Hoy**; al hijo le aparece una tarjeta celebratoria que puede cerrar.
+- **Logros ampliados de 12 a 32:** rachas de 14, 60, 100 y 365 días; 500 y 1.000 tareas; doble esfuerzo ×5, multitarea, gran día, día redondo ×5 y ×10, finde completo, semana fuerte, mes activo, semanal lúdica y constancia semanal, ahorrador/a, meta grande, coleccionista, leyenda de casa… Con filtros en **Metas** (Todos / Conseguidos / Pendientes).
+- **Mapa de calor mensual:** cuadrícula de días en **Mes → Resumen** con intensidad según las tareas de cada día; al tocar un día se abre su edición (administradores) o «Día a día».
+- **Acciones rápidas en Hoy:** filtro «Solo pendientes», «Enviar ánimo», acceso a **Tareas** y **Mapa del mes**.
+- **Accesibilidad básica:** foco de teclado visible, áreas táctiles de 44 px y opciones «Texto más grande» y «Alto contraste» por dispositivo en **Ajustes**.
+- **Notificaciones configurables:** cada usuario puede activar o desactivar avisos de recordatorio diario, tareas especiales, ánimos y tareas semanales; los administradores ajustan además los avisos globales de tareas especiales y el recordatorio de revisión dominical (con su hora).
+
+### Corregido
+
+- Al activar notificaciones se garantiza la inicialización de las claves VAPID aunque el servidor se haya reiniciado.
+- El recordatorio diario ya no depende de coincidir al segundo con el minuto configurado y puede activarse para administradores.
+- Tocar una notificación push navega a la dirección indicada (`url`) dentro de la app.
+- Las tareas semanales no se mezclan con el contador diario ni rompen rachas/logros diarios.
+
 ## 1.2.0 — 24 de diciembre de 2026
 
 ### Añadido

@@ -32,12 +32,13 @@ Tareas de serie (se pueden cambiar): 🧺 **Lavadora 4 €** · 🍽️ **Lavava
 | Ver lo que gana cada hermano | Tarifas editables, con aviso al aplicar al mes abierto | Botón «Buscar actualizaciones» y aviso de versión nueva |
 | **Mi perfil:** personaje, color y cambio de PIN | Cambiar el PIN de un hijo desde Familia | Personajes, temas claro y oscuro |
 | Metas de ahorro con barra de progreso | Pagos, bonificaciones y descuentos | Funciona por HTTPS y en red local |
-| Rachas y 12 logros | Cierre de mes con foto fija del resumen | Copia de seguridad automática cada noche |
+| Rachas y 32 logros | Cierre de mes con foto fija del resumen | Copia de seguridad automática cada noche |
 | Recordatorio si no marcan tareas | Exportar a CSV (Excel) y PDF para imprimir | Registro de actividad de todo lo que cambia |
 | Deshacer al instante | Comparar hijos y ver el historial anual | Modo sin conexión: se marca sin red y se envía al volver |
 | Teclado PIN de 4 números | **Los padres también ganan:** «También gana propinas» en Familia, con su saldo, metas y logros | Contraseñas y PIN cifrados (scrypt) |
-| — | Modo vacaciones y cuentas activas/pausadas | — |
-| — | — | **Widget para Android y Nothing OS** (APK aparte, pequeño y grande) |
+| Subtareas y tareas especiales destacadas | Tareas semanales revisadas por el padre/madre (se pagan el mes del domingo) | Mapa de calor mensual |
+| Ánimos de padres (👍 👏 ❤️) | Plantillas de tareas y acciones rápidas | Notificaciones configurables por tipo y accesibilidad (texto grande, alto contraste) |
+| — | Modo vacaciones y cuentas activas/pausadas | **Widget para Android y Nothing OS** (APK aparte, pequeño y grande) |
 
 ## Capturas
 
@@ -123,7 +124,7 @@ Detalles y recomendaciones: **[docs/PRIVACIDAD.md](docs/PRIVACIDAD.md)**.
 | Documento | Para qué sirve |
 |---|---|
 | [Funcionalidades (página HTML)](funcionalidades.html) | Todas las funciones actuales con capturas, tabla de permisos, widget y privacidad; se abre en cualquier navegador |
-| [Mapa de evolución](docs/ROADMAP.md) | Ideas futuras y planificación (logros nuevos, fases, a quién favorece cada una, qué no hacer); **nada está implementado** |
+| [Mapa de evolución](docs/ROADMAP.md) | Ideas futuras y planificación; incluye lo ya completado en la fase 1–2 y lo que queda pendiente |
 | [Instalación en el NAS](docs/INSTALACION-NAS.md) | Docker en UGOS Pro, HTTPS con Tailscale, instalar en el móvil, actualizar, copias y problemas frecuentes |
 | [Widget para Android y Nothing OS](docs/ANDROID-WIDGET.md) | Descargar e instalar el APK, conectar con el NAS, tamaños y roles, compilar y publicar versiones |
 | [Guía de uso](docs/GUIA-DE-USO.md) | Cómo usar la app día a día: hijos, padres, cierre de mes, pagos, metas… |
@@ -165,18 +166,16 @@ npm --prefix web run build                # comprobación de tipos + compilació
 BASE_URL=http://127.0.0.1:8090 npm run screenshots   # capturas y comprobación visual sin errores
 ```
 
-Comprobado antes de publicar la versión 1.1.1:
+Comprobado antes de publicar la versión 1.3.0:
 
-- **5 pruebas de integración del servidor:** configuración inicial y permisos; tarifas con cierre y reapertura de mes; pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría; y dos pruebas de **familia numerosa** (5–6 hijos y 3 administradores): permisos, cambio de PIN y de perfil, cuentas pausadas y eliminadas, límite de intentos, 12 marcas simultáneas, tope de 20 por día, totales y saldos de 6 hijos.
-- **Interfaz en Chrome real (25 comprobaciones):** hijos que cambian personaje y color, «Sorpréndeme», cambio de PIN con errores y acierto, entrada con el PIN nuevo, administradora que cambia su personaje y el PIN de una hija (y cierra su sesión), padre que marca por un hijo, páginas de administración bloqueadas a los hijos, login por PIN, marcar y deshacer, persistencia, service worker, «Buscar actualizaciones» → «Actualizar ahora», modo sin conexión, edición de día y capturas sin errores de navegador.
-- Sin errores de página en la app.
-- **Widget Android 1.0.1:** compila con Gradle (`./gradlew :app:assembleRelease`) y el APK contiene la actividad de configuración, el proveedor del widget y el permiso de internet. Se firma con la clave fija del repositorio (`android/keystore/appcasa-widget.p12`). El flujo de GitHub lo publica en Releases con la etiqueta `widget-v1.0.1`. **No se ha podido probar en un móvil Android ni en Nothing OS** en el equipo de desarrollo; el aspecto y la instalación hay que confirmarlos en el móvil.
+- **7 pruebas de integración del servidor:** configuración inicial y permisos; tarifas con cierre y reapertura de mes; pagos, ajustes, metas, logros, CSV, historial anual, vacaciones, copia manual y auditoría; la batería v3 (semanal pagada en el mes del domingo, bloqueo con mes cerrado, subtareas automáticas contando como 1, tareas especiales, ánimos, preferencias de notificación y 32 logros); y dos pruebas de **familia numerosa** (5–6 hijos y 3 administradores).
+- **Interfaz:** compilación TypeScript + Vite sin errores (`npm --prefix web run build`).
 
 > La imagen Docker se construye en GitHub Actions en cada cambio (amd64) y está preparada para el DXP4800 Plus. **No se ha podido arrancar dentro de un Docker real en el equipo de desarrollo**: si al desplegar en el NAS algo falla, los registros del proyecto en la app Docker muestran la causa.
 
 ## Ideas para el futuro
 
-Todo lo que se ha pensado para más adelante está en el **[mapa de evolución](docs/ROADMAP.md)**: fases, más de 30 logros propuestos, retos semanales, tareas por días, metas con aportes, cuenta de abuelos, varias familias en el mismo NAS, Home Assistant y qué cosas no conviene añadir. **Nada de eso está implementado**: es un documento de planificación.
+Todo lo que se ha pensado para más adelante está en el **[mapa de evolución](docs/ROADMAP.md)**: fases, tareas por días, metas con aportes, cuenta de abuelos, varias familias en el mismo NAS, Home Assistant y qué cosas no conviene añadir. Las novedades de la fase 1–2 (accesibilidad, ánimos, mapa de calor, más logros, tareas semanales con subtareas y especiales, plantillas y acciones rápidas) ya están implementadas en la 1.3.0.
 
 ## Licencia
 

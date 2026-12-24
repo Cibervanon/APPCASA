@@ -13,6 +13,7 @@ import { moneyRoutes } from './routes/money.js';
 import { settingsRoutes } from './routes/settings.js';
 import { exportRoutes } from './routes/export.js';
 import { pushRoutes } from './routes/push.js';
+import { cheersRoutes } from './routes/cheers.js';
 
 const CSP = [
   "default-src 'self'",
@@ -74,6 +75,7 @@ export function createApp({ db, cfg }) {
   app.use('/api/tasks', taskRoutes(db));
   app.use('/api/entries', entryRoutes(db));
   app.use('/api/push', pushRoutes(db));
+  app.use('/api/cheers', cheersRoutes(db));
   app.use('/api', monthRoutes(db));
   app.use('/api', moneyRoutes(db));
   app.use('/api', settingsRoutes(db, cfg));

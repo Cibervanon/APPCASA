@@ -26,6 +26,9 @@ export interface FamilyUser extends Account {
   entryCount: number;
 }
 
+export type TaskFrequency = 'daily' | 'weekly' | 'special';
+export type WeeklyStatus = 'pending' | 'done' | 'missed';
+
 export interface TaskMeta {
   id: number;
   name: string;
@@ -33,6 +36,28 @@ export interface TaskMeta {
   rateCents: number;
   active: boolean;
   deleted: boolean;
+  frequency?: TaskFrequency;
+  subtasks?: string[];
+  specialDate?: string | null;
+}
+
+export interface Cheer {
+  id: number;
+  fromUserId: number;
+  fromName: string;
+  fromAvatar: string;
+  toUserId: number;
+  emoji: string;
+  label: string;
+  createdAt: string;
+  seenAt: string | null;
+}
+
+export interface NotifyPrefs {
+  reminder: boolean;
+  special: boolean;
+  cheer: boolean;
+  weekly: boolean;
 }
 
 export interface TaskRow {
@@ -44,6 +69,7 @@ export interface TaskRow {
   amountCents: number;
   active?: boolean;
   deleted?: boolean;
+  frequency?: TaskFrequency;
 }
 
 export interface ChildSummary {
@@ -95,6 +121,8 @@ export interface HomeChild {
   avatar: string;
   counts: Record<string, number>;
   notes: Record<string, string>;
+  subtasksDone: Record<string, string[]>;
+  weeklyStatus: Record<string, WeeklyStatus>;
   totalCents: number;
   totalCount: number;
   streak: Streak;
@@ -108,9 +136,14 @@ export interface HomeData {
   today: string;
   timezone: string;
   monthClosed: boolean;
+  weekStart: string;
+  sundayDate: string;
+  weeklyMonthClosed: boolean;
   vacation: { from: string; to: string; active: boolean };
   tasks: TaskMeta[];
+  weeklyTasks: TaskMeta[];
   children: HomeChild[];
+  unreadCheers: Cheer[];
   viewerRole: Role | null;
 }
 
@@ -124,6 +157,9 @@ export interface SettingsData {
   timezone: string;
   reminderTime: string;
   remindersEnabled: boolean;
+  weeklyReminderEnabled: boolean;
+  weeklyReminderTime: string;
+  specialNotifyEnabled: boolean;
   backupsEnabled: boolean;
   vacation: { from: string; to: string };
   backup: { lastDate: string | null; lastAt: string | null };

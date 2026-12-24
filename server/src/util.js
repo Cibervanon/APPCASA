@@ -37,6 +37,18 @@ export function diffDays(a, b) {
   return Math.round((utcMs(a) - utcMs(b)) / 86400000);
 }
 
+// Lunes de la semana de una fecha (semana lunes-domingo).
+export function weekStartMonday(dateStr) {
+  const wd = weekdayOf(dateStr); // 0=dom, 1=lun ... 6=sáb
+  const offset = wd === 0 ? -6 : 1 - wd;
+  return addDays(dateStr, offset);
+}
+
+// Domingo (final de semana) correspondiente a un lunes dado.
+export function weekSunday(weekStart) {
+  return addDays(weekStart, 6);
+}
+
 export function euros(cents) {
   return (cents / 100).toFixed(2).replace('.', ',');
 }

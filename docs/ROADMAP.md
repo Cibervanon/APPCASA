@@ -1,15 +1,17 @@
 # Mapa de evolución de AppCasa (borrador)
 
-> **Esto es un documento de planificación.** Nada de lo que aparece en las fases 1 a 6 está implementado (salvo lo que se indica en «Punto de partida»). Sirve para pensar hacia dónde puede crecer la app, en qué orden tendría sentido y a quién ayudaría cada cosa.
+> **Esto es un documento de planificación.** Las fases 1 a 6 son ideas futuras, salvo las partes marcadas como «✅ Hecho» o incluidas en «Punto de partida». Última revisión: AppCasa 1.3.0.
 
-Última revisión: 24 de diciembre de 2026 (AppCasa 1.2.0 + Widget Android 1.0.1).
+Última revisión: 24 de diciembre de 2026 (AppCasa 1.3.0 + Widget Android 1.0.1).
 
 ## Punto de partida (ya implementado)
 
 - **Tareas y propinas:** lista única de tareas, marcas ×1..×20, tarifa congelada por marca, recálculo opcional de meses abiertos, cierre y reapertura de mes con foto fija.
 - **Roles:** administradores (padre/madre) e hijos; los hijos marcan solo lo suyo y ven lo de los hermanos; los administradores corrigen cualquier día.
 - **Dinero:** pagos, bonificaciones y descuentos, saldo pendiente, metas de ahorro, historial anual.
-- **Motivación:** rachas, 12 logros, modo vacaciones, recordatorios push.
+- **Motivación:** rachas, 32 logros, ánimos de padres, mapa de calor mensual, modo vacaciones, recordatorios push configurables.
+- **Organización (v1.3.0):** tareas diarias, semanales (el padre/madre revisa el domingo y se paga en el mes del domingo), especiales para una fecha, subtareas (cuentan como 1 tarea), plantillas y acciones rápidas en Hoy.
+- **Accesibilidad:** foco visible, áreas táctiles de 44 px, texto más grande y alto contraste por dispositivo.
 - **Perfil:** 48 personajes, emoji propio, color, cambio de PIN propio y cambio de PIN de hijos por un administrador.
 - **App:** PWA instalable, modo sin conexión con cola, temas claro/oscuro, exportar CSV/PDF, copias automáticas diarias (14), auditoría, registro de actividad.
 - **NAS:** Docker (imagen pública en GHCR), actualización nocturna con Watchtower, HTTPS opcional con Tailscale, salud del contenedor.
@@ -27,13 +29,13 @@
 ## Mapa visual
 
 ```text
-FASE 0  Base actual ........................ v1.2.0 + Widget 1.0.1
+FASE 0  Base actual ........................ v1.3.0 + Widget 1.0.1
    │
-FASE 1  Consolidar ......................... pulido del widget, accesibilidad, avisos y estado del NAS
+FASE 1  Consolidar ......................... accesibilidad hecha; quedan pulido del widget, estado del NAS e idiomas
    │
-FASE 2  Constancia y juego ................. más logros, retos semanales, niveles, ánimos, racha familiar
+FASE 2  Constancia y juego ................. 32 logros, ánimos y mapa de calor hechos; quedan retos semanales, niveles, racha familiar
    │
-FASE 3  Organización ....................... tareas por días, rotaciones, calendario, fotos de prueba
+FASE 3  Organización ....................... semanales, subtareas, especiales y plantillas hechas; quedan tareas por días, rotaciones, calendario, fotos
    │
 FASE 4  Dinero y autonomía ................. metas con aportes, paga automática, informes, recibos
    │
@@ -55,7 +57,7 @@ Objetivo: pulir lo existente antes de añadir cosas nuevas. Es donde más se not
 | **Acciones rápidas en el widget** | Botón +1 en las tareas del widget (y deshacer) usando la API existente | Hijos (y padres por hijo) | Alto | Medio | Requiere `POST /api/entries/increment` con `opId`, botones por tarea y refresco; cuidado con toques accidentales |
 | **Widget de padres con hijo elegido** | Elegir qué hijo muestra el widget pequeño o usarlo como «familia» | Padres | Medio | Medio | Guardar preferencia por widget |
 | **Aviso de mes cerrado y vacaciones en el widget** | Mostrar «mes cerrado» o «vacaciones» en la línea de resumen | Todos | Medio | Bajo | Ya viene en `/api/home` |
-| **Accesibilidad** | Texto más grande, alto contraste, foco visible, etiquetas para lectores de pantalla, menos animación si el sistema lo pide | Todos, sobre todo abuelos y peques | Alto | Medio | Revisar contraste de colores y botones de 44 px mínimo |
+| **Accesibilidad** | Texto más grande, alto contraste, foco visible, etiquetas para lectores de pantalla, menos animación si el sistema lo pide | Todos, sobre todo abuelos y peques | Alto | Medio | ✅ Hecho en 1.3.0 (texto grande, alto contraste, foco visible y áreas táctiles de 44 px) |
 | **Estado del NAS en Ajustes** | Versión, última copia, espacio libre, última actualización, estado de Watchtower | Padres | Medio | Bajo | Endpoint nuevo de solo lectura para administradores |
 | **Recordatorio de copia externa** | Aviso mensual si no se ha copiado `data` a un USB u otro equipo | Padres | Medio | Bajo | Solo un recordatorio; la copia real se hace con UGOS Backup |
 | **Aviso de nueva sesión** | Aviso en Ajustes y push opcional cuando se abre sesión en un dispositivo nuevo | Padres | Medio | Bajo | Ayuda si un móvil se pierde |
@@ -69,9 +71,11 @@ Objetivo: pulir lo existente antes de añadir cosas nuevas. Es donde más se not
 
 Objetivo: que marcar tareas apetezca sin convertirlo en una competición estresante. Todo opt-in y sin castigos.
 
-### Más logros
+### Más logros (✅ implementados en 1.3.0: 32 logros)
 
-Actualmente hay 12 logros: Primera tarea, Doble esfuerzo, Día redondo, Racha de 3, 7 y 30 días, 10, 50, 100 y 250 tareas, Mes de 30 y Meta cumplida.
+Ya hay **32 logros** implementados: Primera tarea, Doble esfuerzo, Doble esfuerzo ×5, Multitarea, Gran día, Día redondo, Día redondo ×5 y ×10, Finde completo, Semana fuerte, Primera semanal, Constancia semanal, Racha de 3, 7, 14, 30, 60, 100 y 365 días, 10, 50, 100, 250, 500 y 1.000 tareas, Mes activo, Mes de 30, Meta cumplida, Ahorrador/a, Meta grande, Coleccionista y Leyenda de casa.
+
+Pendientes de una versión futura: los familiares de equipo, Madrugón, Última hora, A tiempo, Ayuda extra, Vuelta al cole y medallas por tarea.
 
 Propuesta para ampliar a más de 30. Los marcados como «familiar» serían compartidos por toda la casa; el resto, individuales.
 
@@ -117,9 +121,9 @@ Reglas propuestas: los logros no se pierden nunca; los familiares no comparan hi
 | **Niveles y experiencia** | Nivel individual por tareas y constancia (sin ranking público) | Hijos | Medio | Bajo | Subir de nivel desbloquea marcos de avatar |
 | **Retos semanales** | Reto familiar opcional: «esta semana todos marcamos 3 días»; recompensa simbólica | Familia | Alto | Medio | Sin premio en dinero salvo que los padres quieran |
 | **Racha familiar** | Días seguidos en que **todos** los hijos marcan algo | Familia | Medio | Bajo | Se muestra aparte de la racha individual |
-| **Ánimos de padres** | Un padre envía un 👍 👏 ❤️ a un hijo; le aparece un aviso bonito | Hijos y padres | Alto | Bajo | Sin chat libre para no complicar |
+| **Ánimos de padres** | Un padre envía un 👍 👏 ❤️ a un hijo; le aparece un aviso bonito | Hijos y padres | Alto | Bajo | ✅ Hecho en 1.3.0 (8 ánimos, tarjeta en Hoy y notificación configurable) |
 | **Congelar racha** | Un «día de descanso» al mes que mantiene la racha | Hijos | Medio | Bajo | Evita frustración por un olvido; no aplica en vacaciones (ya existen) |
-| **Mapa de calor** | Cuadrícula del mes con los días marcados, estilo calendario | Hijos y padres | Medio | Bajo | Visual y rápido de entender |
+| **Mapa de calor** | Cuadrícula del mes con los días marcados, estilo calendario | Hijos y padres | Medio | Bajo | ✅ Hecho en 1.3.0 (en Mes → Resumen, con intensidad por día y clic para editar) |
 | **Resumen dominical** | Push opcional con lo de la semana: tareas, euros, racha y logros nuevos | Padres e hijos | Medio | Bajo | Se puede apagar |
 | **Misiones sorpresa** | «Hoy toca: la tarea X suma un punto extra» (sin tocar tarifas ni meses cerrados) | Hijos | Medio | Medio | Solo puntos/medallas, nunca dinero inesperado |
 | **Marcos y fondos de perfil** | Desbloquear marcos o fondos al subir de nivel o conseguir logros | Hijos | Medio | Bajo | Aprovecha los 48 personajes que ya hay |
@@ -138,7 +142,8 @@ Objetivo: que la lista de tareas se parezca más a la vida real (unas tareas son
 | **Tareas extra con aprobación** | El hijo propone una tarea fuera de lista; el padre la aprueba y decide tarifa o puntos | Hijos y padres | Alto | Medio | Ideal para «ayudé a pintar la valla» |
 | **Foto de prueba (opcional)** | Hasta una foto por tarea marcada; se guarda en el NAS y se borra a los X días | Padres e hijos | Medio | Alto | Ojo: privacidad, espacio en disco y peso de la app; nunca obligatoria |
 | **Temporizador** | Iniciar/finalizar una tarea larga y ver tiempo empleado | Padres e hijos | Bajo | Medio | Para proyectos grandes («limpieza del garaje») |
-| **Plantillas de tareas** | Paquetes como «Limpieza de baño» con varias subtareas | Padres | Bajo | Medio | |
+| **Tareas semanales y especiales** | Semanales revisadas por los padres el domingo (se pagan el mes del domingo); especiales con fecha y aviso | Padres e hijos | Alto | Medio | ✅ Hecho en 1.3.0 |
+| **Plantillas de tareas** | Paquetes como «Limpieza de baño» con varias subtareas | Padres | Bajo | Medio | ✅ Hecho en 1.3.0 (subtareas que cuentan como 1 tarea + plantillas) |
 | **Recordatorios por hora y tarea** | Diferentes horas según el hijo o el tipo de tarea | Padres e hijos | Medio | Medio | Hoy hay una hora global |
 | **Modo cocina / tablet** | Pantalla grande para una tablet fija: Hoy, tareas y quién falta, sin sesión que caduque | Familia | Medio | Medio | Bloquear en modo kiosco con cuenta concreta |
 | **Vacaciones por hijo** | Que un hijo de viaje no rompa su racha mientras el resto sigue | Familias separadas | Bajo | Bajo | Hoy el modo vacaciones es global |

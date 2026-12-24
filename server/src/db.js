@@ -124,6 +124,48 @@ const MIGRATIONS = [
   `
   ALTER TABLE users ADD COLUMN earns INTEGER NOT NULL DEFAULT 0;
   `,
+  // 3: frecuencia de tareas (diaria/semanal/especial), subtareas, revisiones semanales, ánimos de padres y preferencias de avisos.
+  `
+  ALTER TABLE tasks ADD COLUMN frequency TEXT NOT NULL DEFAULT 'daily';
+  ALTER TABLE tasks ADD COLUMN subtasks TEXT NOT NULL DEFAULT '[]';
+  ALTER TABLE tasks ADD COLUMN special_date TEXT;
+  ALTER TABLE users ADD COLUMN notify_prefs TEXT NOT NULL DEFAULT '{}';
+
+  CREATE TABLE entry_subtasks (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    task_id INTEGER NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+    date TEXT NOT NULL,
+    subtasks_done TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, task_id, date)
+  );
+
+  CREATE TABLE weekly_reviews (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    task_id INTEGER NOT NULL REFERENCES tasks(id),
+    week_start TEXT NOT NULL,
+    sunday_date TEXT NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'done', 'missed')) DEFAULT 'pending',
+    rate_cents INTEGER NOT NULL CHECK (rate_cents >= 0),
+    reviewed_by INTEGER REFERENCES users(id),
+    reviewed_at TEXT,
+    UNIQUE (user_id, task_id, week_start)
+  );
+  CREATE INDEX idx_weekly_reviews_sunday ON weekly_reviews(sunday_date);
+  CREATE INDEX idx_weekly_reviews_user ON weekly_reviews(user_id);
+
+  CREATE TABLE cheers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    from_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    to_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    emoji TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    seen_at TEXT
+  );
+  CREATE INDEX idx_cheers_to ON cheers(to_user_id, seen_at);
+  `,
 ];
 
 function migrate(db) {
