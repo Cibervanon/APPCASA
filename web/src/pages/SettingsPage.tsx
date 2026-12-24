@@ -284,6 +284,7 @@ export default function SettingsPage() {
             : 'Comprueba si hay una versión nueva publicada en tu NAS.';
 
   const vacationActiveToday = !!settings && !!settings.vacation.from && settings.vacation.from <= todayStr() && todayStr() <= settings.vacation.to;
+  const insecure = window.isSecureContext === false;
 
   if (!user) return null;
 
@@ -675,6 +676,16 @@ export default function SettingsPage() {
         title="Instalar AppCasa en el móvil"
         subtitle={isIOS() ? 'En iPhone se hace desde Safari' : 'Se hace desde el menú del navegador'}
       >
+        {insecure && (
+          <div className="info-box">
+            <p className="info-box-title">Estás entrando por una dirección http://</p>
+            <p className="muted small">
+              Con <strong>http://</strong> el navegador solo deja crear un <strong>acceso directo</strong>, no instalar la app.
+              Para que aparezca «Instalar aplicación», abre AppCasa con la dirección segura <strong>https://</strong> de Tailscale (gratis).
+              En el manual de instalación del NAS está explicado paso a paso.
+            </p>
+          </div>
+        )}
         {isIOS() ? (
           <ol className="steps-list">
             <li>Abre esta página en <strong>Safari</strong>.</li>
@@ -683,20 +694,27 @@ export default function SettingsPage() {
             <li>Comprueba que está activado <strong>«Abrir como app web»</strong> y toca <strong>Añadir</strong>.</li>
             <li>Abre AppCasa desde el nuevo icono de tu pantalla de inicio.</li>
           </ol>
+        ) : insecure ? (
+          <ol className="steps-list">
+            <li>Abre esta página en <strong>Chrome</strong> y toca el menú <strong>⋮</strong> (tres puntos arriba a la derecha).</li>
+            <li>Elige <strong>«Añadir a pantalla de inicio»</strong> y confirma. Se creará un acceso directo que se abre en el navegador.</li>
+          </ol>
         ) : (
           <ol className="steps-list">
             <li>Abre esta página en <strong>Chrome</strong> o <strong>Edge</strong>.</li>
             <li>Toca el menú <strong>⋮</strong> (tres puntos arriba a la derecha).</li>
-            <li>Elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</li>
+            <li>Elige <strong>«Instalar aplicación»</strong> (o <strong>«Añadir a pantalla de inicio → Instalar»</strong>).</li>
             <li>Confirma. AppCasa aparecerá como una app más.</li>
           </ol>
         )}
-        <div className="info-box">
-          <p className="info-box-title">Para que funcione como app completa</p>
-          <p className="muted small">
-            Instalar, el modo sin conexión, el botón de actualizar y las notificaciones necesitan una dirección segura con <strong>HTTPS</strong>. Lo más fácil es usar Tailscale (gratis). En el manual de instalación del NAS está explicado paso a paso.
-          </p>
-        </div>
+        {!insecure && (
+          <div className="info-box">
+            <p className="info-box-title">Para que funcione como app completa</p>
+            <p className="muted small">
+              Instalar, el modo sin conexión, el botón de actualizar y las notificaciones necesitan una dirección segura con <strong>HTTPS</strong>. Lo más fácil es usar Tailscale (gratis). En el manual de instalación del NAS está explicado paso a paso.
+            </p>
+          </div>
+        )}
         <button type="button" className="btn btn-secondary btn-grow" onClick={() => setInstallOpen(false)}>Entendido</button>
       </Sheet>
 
